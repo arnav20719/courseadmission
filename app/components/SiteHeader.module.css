@@ -1,0 +1,41 @@
+.header{position:sticky;top:0;z-index:1000;background:#0b2a5b;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.top{max-width:1200px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;flex-shrink:0}
+.logo b{display:block;font-size:17px;line-height:1.1}
+.logo small{display:block;font-size:9px;letter-spacing:.08em;color:#9db4e0}
+.logoMark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#f97316,#fb923c);display:grid;place-items:center;font-weight:800;font-size:18px}
+.searchDesk,.searchMob{display:flex;background:#fff;border-radius:999px;overflow:hidden}
+.searchDesk{flex:1;max-width:520px;margin:0 auto 0 12px}
+.searchMob{display:none;margin:0 16px 10px}
+.searchDesk input,.searchMob input{flex:1;min-width:0;border:0;padding:10px 16px;font-size:14px;outline:none}
+.searchDesk button,.searchMob button{border:0;background:#f97316;color:#fff;font-weight:700;padding:0 20px;cursor:pointer}
+.auth{display:flex;align-items:center;gap:8px;margin-left:auto}
+.hi{color:#fff;font-size:13px}
+.ghost,.cta,.ghostDark{border-radius:8px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid transparent}
+.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.cta{background:#f97316;color:#fff}
+.ghostDark{background:#fff;color:#0b2a5b;border-color:#cbd5e1}
+.burger{display:none;margin-left:auto;width:42px;height:42px;border:0;border-radius:10px;background:rgba(255,255,255,.1);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.burger i{display:block;width:20px;height:2px;background:#fff;border-radius:2px}
+.nav{background:#07204a;border-top:1px solid rgba(255,255,255,.08)}
+.navIn{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;gap:4px}
+.item{position:relative}
+.item>a{display:block;color:#dbe6ff;text-decoration:none;font-size:13px;font-weight:600;padding:11px 14px}
+.item:hover>a,.item:focus-within>a{color:#fff;background:rgba(255,255,255,.08)}
+.drop{display:none;position:absolute;top:100%;left:0;min-width:210px;background:#fff;border-radius:0 0 10px 10px;box-shadow:0 12px 30px rgba(0,0,0,.2);padding:6px 0;z-index:5}
+.item:hover .drop,.item:focus-within .drop{display:block}
+.drop a{display:block;padding:10px 16px;color:#1f2937;text-decoration:none;font-size:13px}
+.drop a:hover{background:#eef2ff;color:#1d4ed8}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1999}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:300px;max-width:88vw;background:#fff;z-index:2000;overflow-y:auto;box-shadow:-4px 0 20px rgba(0,0,0,.25)}
+.drawerHead{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:#0b2a5b;color:#fff}
+.drawerHead button{background:none;border:0;color:#fff;font-size:28px;cursor:pointer;line-height:1}
+
+.welcome{padding:12px 18px;background:#eff6ff;color:#1e3a8a;font-weight:700;margin:0}
+.group{border-bottom:1px solid #eef2f7;padding:6px 0}
+.groupTitle{display:block;padding:10px 18px;font-weight:700;color:#0b2a5b;text-decoration:none;font-size:14px}
+.sub{display:block;padding:7px 18px 7px 32px;color:#475569;text-decoration:none;font-size:13px}
+.drawerAuth{padding:18px;display:grid;gap:10px}
+.drawerAuth .cta,.drawerAuth .ghostDark{width:100%;padding:12px}
+.call{text-align:center;color:#0b2a5b;font-weight:700;font-size:13px;text-decoration:none}
+@media(max-width:1023px){.searchDesk,.nav,.auth{display:none}.burger{display:flex}.searchMob{display:flex}}

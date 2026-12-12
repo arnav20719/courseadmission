@@ -40,7 +40,8 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
 
   const validatePassword = (password) => {
     if (!password) return "Password is required";
-    if (password.length < 6) return "Password must be at least 6 characters";
+    // UPDATED: Minimum 8 characters
+    if (password.length < 8) return "Password must be at least 8 characters"; 
     return "";
   };
 
@@ -62,8 +63,10 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
       
       if (response.ok) {
         setSentOtp(data.otp);
-        alert(`Your OTP is: ${data.otp} (Demo - In production, this will be sent via SMS)`);
+        // UPDATED: Safe OTP alert
+        if (data.otp) alert(`Dev OTP: ${data.otp}`); else alert("OTP sent to your mobile number.");
         setStep(2);
+        
         // Start resend timer
         setResendTimer(60);
         const timer = setInterval(() => {
@@ -214,7 +217,7 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
             <input type="email" placeholder="Email Address *" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "8px" }} />
             {errors.email && <p style={{ color: "red", fontSize: "12px", marginBottom: "10px" }}>{errors.email}</p>}
             
-            <input type="password" placeholder="Create Password *" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "8px" }} />
+            <input type="password" placeholder="Create Password (min 8 chars) *" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "8px" }} />
             {errors.password && <p style={{ color: "red", fontSize: "12px", marginBottom: "10px" }}>{errors.password}</p>}
             
             <select value={formData.course} onChange={(e) => setFormData({ ...formData, course: e.target.value })} style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "8px" }}>

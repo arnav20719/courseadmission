@@ -1,228 +1,136 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import AnimatedBanner from "./components/AnimatedBanner";
+import { prisma } from "@/lib/prisma";
+import EnquiryForm from "./components/EnquiryForm";
+import h from "./home.module.css";
+import { SITE, STREAMS } from "@/lib/site";
 
-export default function Homepage() {
-  const [formData, setFormData] = useState({
-    name: "",
-    phone: "",
-    course: "",
-    interestedCollege: "",
-    budget: "",
-  });
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+export const revalidate = 3600; // rebuild the page with fresh database numbers at most once an hour
+export const metadata = { title: { absolute: `${SITE.name}: Find colleges, courses and exams in India` }, alternates: { canonical: "/" } };
 
-  const courses = [
-    "Engineering (B.Tech)",
-    "Medical (MBBS)",
-    "Management (MBA/BBA)",
-    "Computer Applications (BCA/MCA)",
-    "Commerce (B.Com/M.Com)",
-    "Arts (BA/MA)",
-    "Law (LL.B)",
-    "Pharmacy (B.Pharm)",
-    "Agriculture (B.Sc)",
-    "Nursing (B.Sc)",
-    "Architecture (B.Arch)",
-  ];
+const EXAMS = [
+  { name: "JEE Main", about: "Engineering entrance", href: "/jee-main-2026" },
+  { name: "NEET UG", about: "Medical entrance", href: "/neet-2026" },
+  { name: "CAT", about: "MBA entrance", href: "/cat-2026" },
+  { name: "BITSAT", about: "BITS admissions", href: "/bitsat-2026" },
+];
+const STEPS = [
+  ["Search", "Find colleges by course, city and budget."],
+  ["Compare", "Put fees and details side by side."],
+  ["Talk to a counsellor", "Get free, personal guidance."],
+  ["Apply", "Apply with support at every step."],
+];
+const inr = (n) => (n ? `\u20B9${new Intl.NumberFormat("en-IN").format(n)}/yr` : "On request");
 
-  const budgets = [
-    "Under ₹50,000/year",
-    "₹50,000 - ₹1,00,000/year",
-    "₹1,00,000 - ₹2,00,000/year",
-    "₹2,00,000 - ₹5,00,000/year",
-    "Above ₹5,00,000/year",
-    "Not sure / Any budget",
-  ];
+async function getData() {
+  try {
+    const [total, bihar, groups, featured] = await Promise.all([
+      prisma.college.count(),
+      prisma.biharCreditCardCollege.count(),
+      prisma.college.groupBy({ by: ["stream"], _count: { _all: true } }),
+      prisma.college.findMany({ where: { fees_ug_inr: { not: null } }, orderBy: { updatedAt: "desc" }, take: 8,
+        select: { id: true, name: true, slug: true, city: true, state: true, type: true, stream: true, fees_ug_inr: true } }),
+    ]);
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+    return { total, bihar, groups, featured };
+  } catch (e) { console.error("home data:", e.message); return { total: 0, bihar: 0, groups: [], featured: [] }; }
+}
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSubmitting(true);
-
-    try {
-      const response = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: formData.name,
-          phone: formData.phone,
-          stream: formData.course,
-          message: `Interested College: ${formData.interestedCollege || "Not specified"}, Budget: ${formData.budget || "Not specified"}`,
-        }),
-      });
-
-      if (response.ok) {
-        setSubmitted(true);
-        setFormData({ name: "", phone: "", course: "", interestedCollege: "", budget: "" });
-        setTimeout(() => setSubmitted(false), 5000);
-      } else {
-        alert("Something went wrong. Please try again.");
-      }
-    } catch (error) {
-      alert("Network error. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
+export default async function Home() {
+  const { total, bihar, groups, featured } = await getData();
+  const countFor = (key) => groups.filter((g) => g.stream?.toLowerCase().includes(key)).reduce((a, g) => a + g._count._all, 0);
+  const stats = [total > 0 && [new Intl.NumberFormat("en-IN").format(total), "Colleges listed"], bihar > 0 && [new Intl.NumberFormat("en-IN").format(bihar), "Bihar Credit Card colleges"], ["Free", "Admission guidance"]].filter(Boolean);
+  const ld = { "@context": "https://schema.org", "@type": "Organization", name: SITE.name, url: SITE.url, telephone: SITE.phone, email: SITE.email };
 
   return (
-    <>
-      <AnimatedBanner />
+    <div className={h.bleed}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <div className={h.notice}>{SITE.announcement}</div>
 
-      {/* Hero Section */}
-      <div className="hero">
-        <div className="hero-grid">
-          {/* Left Side */}
+      <section className={h.hero}>
+        <div className={`${h.wrap} ${h.heroGrid}`}>
           <div>
-            <h1>Your Dream College <br/>Starts Here</h1>
-            <div className="hero-tags">
-              <span className="hero-tag">💰 0 Investment</span>
-              <span className="hero-tag">🎯 100% Free</span>
-              <span className="hero-tag">📞 Expert Guidance</span>
+            <h1 className={h.heroTitle}>Find the right college, course and exam in one place</h1>
+            <p className={h.heroSub}>Search colleges, compare fees and details, and get free counselling from experts.</p>
+            <form action="/colleges" method="get" className={h.search} role="search">
+              <select name="stream" aria-label="Course" defaultValue="">
+                <option value="">All courses</option>{STREAMS.map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}
+              </select>
+              <input name="q" placeholder="Search colleges, e.g. Patna, NIT, MBBS" aria-label="Search colleges" />
+              <button type="submit">Search</button>
+            </form>
+            <div className={h.chips}>
+              <Link href="/colleges?stream=Engineering">Engineering colleges</Link><Link href="/colleges?stream=Medical">Medical colleges</Link>
+              <Link href="/bihar-credit-card">Bihar Credit Card</Link><Link href="/compare">Compare colleges</Link>
             </div>
-            <p>Get personalized guidance from expert counselors. Find the perfect college that matches your profile and budget.</p>
-            <div className="hero-stats">
-              <div>
-                <div className="hero-stat-number">10,000+</div>
-                <div className="hero-stat-label">Students Helped</div>
-              </div>
-              <div>
-                <div className="hero-stat-number">1,200+</div>
-                <div className="hero-stat-label">Colleges Listed</div>
-              </div>
-              <div>
-                <div className="hero-stat-number">100%</div>
-                <div className="hero-stat-label">Free Guidance</div>
-              </div>
-            </div>
+            <div className={h.stats}>{stats.map(([n, l]) => <div key={l}><b>{n}</b><span>{l}</span></div>)}</div>
+
           </div>
+          <EnquiryForm source="home" />
+        </div>
+      </section>
 
-          {/* Right Side - Form */}
-          <div className="form-card">
-            <div style={{ textAlign: "center", marginBottom: "20px" }}>
-              <div style={{
-                width: "50px",
-                height: "50px",
-                background: "linear-gradient(135deg, #ff6b35, #f7931e)",
-                borderRadius: "25px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                margin: "0 auto 12px",
-                fontSize: "24px"
-              }}>🎓</div>
-              <h2>Get Free Admission Guidance</h2>
-              <p>Fill the form. Counselor will call you within 24 hours.</p>
-            </div>
-
-            {submitted ? (
-              <div style={{ background: "#dcfce7", color: "#166534", padding: "24px", borderRadius: "14px", textAlign: "center" }}>
-                <div style={{ fontSize: "40px", marginBottom: "8px" }}>✅</div>
-                <h3 style={{ fontSize: "16px", fontWeight: "bold" }}>Thank You!</h3>
-                <p style={{ fontSize: "12px" }}>Our counselor will contact you soon.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit}>
-                <div className="form-group">
-                  <input type="text" name="name" placeholder="Full Name *" required value={formData.name} onChange={handleChange} />
-                </div>
-                <div className="form-group">
-                  <input type="tel" name="phone" placeholder="Mobile Number *" required value={formData.phone} onChange={handleChange} />
-                </div>
-                <div className="form-group">
-                  <select name="course" required value={formData.course} onChange={handleChange}>
-                    <option value="">Select Course *</option>
-                    {courses.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </div>
-                <div className="form-group">
-                  <input type="text" name="interestedCollege" placeholder="Interested College (Optional)" value={formData.interestedCollege} onChange={handleChange} />
-                </div>
-                <div className="form-group">
-                  <select name="budget" value={formData.budget} onChange={handleChange}>
-                    <option value="">Select Budget (per year)</option>
-                    {budgets.map(b => <option key={b} value={b}>{b}</option>)}
-                  </select>
-                </div>
-                <button type="submit" disabled={submitting} className="form-submit">
-                  {submitting ? "Submitting..." : "Get Free Counseling →"}
-                </button>
-              </form>
-            )}
-            <p style={{ fontSize: "10px", color: "#9ca3af", textAlign: "center", marginTop: "14px" }}>🔒 No spam. Your data is safe with us.</p>
+      <section className={h.section}>
+        <div className={h.wrap}>
+          <div className={h.head}><h2>Explore by course</h2><Link href="/colleges">View all colleges</Link></div>
+          <div className={h.streamGrid}>
+            {STREAMS.map((s) => { const n = countFor(s.key); return (
+              <Link key={s.name} href={`/colleges?stream=${encodeURIComponent(s.name)}`} className={h.stream}>
+                <span className={h.streamIcon} style={{ background: `${s.color}18`, color: s.color }}>{s.name[0]}</span>
+                <b>{s.name}</b>{n > 0 && <small>{n} colleges</small>}
+              </Link>); })}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Popular Courses Section */}
-      <div className="section" style={{ background: "#f8fafc" }}>
-        <div className="container">
-          <div className="section-header">
-            <span className="section-tag" style={{ background: "linear-gradient(135deg, #ff6b35, #f7931e)", color: "white" }}>POPULAR COURSES</span>
-            <h2 className="section-title">Explore Top Courses</h2>
-            <p className="section-subtitle">With high placement records and growing demand</p>
+      {featured.length > 0 && (
+        <section className={`${h.section} ${h.alt}`}>
+          <div className={h.wrap}>
+            <div className={h.head}><h2>Featured colleges</h2><Link href="/colleges">See more</Link></div>
+            <div className={h.colGrid}>
+              {featured.map((c) => (
+                <article key={c.id} className={h.col}>
+                  <h3>{c.name}</h3>
+                  <p className={h.loc}>{[c.city, c.state].filter(Boolean).join(", ")}</p>
+                  <div className={h.tags}>{c.type && <span>{c.type}</span>}{c.stream && <span>{c.stream}</span>}</div>
+                  <p className={h.fee}>Fees (UG): <b>{inr(c.fees_ug_inr)}</b></p>
+                  <div className={h.actions}><Link href={`/colleges/${c.slug}`} className={h.primary}>View details</Link><a href="#enquiry" className={h.outline}>Get guidance</a></div>
+                </article>))}
+            </div>
+
           </div>
+        </section>
+      )}
 
-          <div className="courses-grid">
-            {[
-              { name: "Engineering", icon: "⚙️", color: "#3b82f6", count: "5,000+ Colleges" },
-              { name: "Medical", icon: "🩺", color: "#10b981", count: "1,200+ Colleges" },
-              { name: "Management", icon: "📈", color: "#f59e0b", count: "5,000+ Colleges" },
-              { name: "Computer Applications", icon: "💻", color: "#8b5cf6", count: "2,500+ Colleges" },
-              { name: "Commerce", icon: "💰", color: "#06b6d4", count: "4,000+ Colleges" },
-              { name: "Law", icon: "⚖️", color: "#ef4444", count: "800+ Colleges" },
-              { name: "Pharmacy", icon: "💊", color: "#ec4899", count: "1,500+ Colleges" },
-              { name: "Agriculture", icon: "🌾", color: "#84cc16", count: "800+ Colleges" },
-            ].map((course, i) => (
-              <Link key={i} href={`/colleges?stream=${course.name}`} className="course-card">
-                <div className="course-icon" style={{ background: `linear-gradient(135deg, ${course.color}15, ${course.color}05)` }}>
-                  <span style={{ fontSize: "26px" }}>{course.icon}</span>
-                </div>
-                <div className="course-name" style={{ color: course.color }}>{course.name}</div>
-                <div className="course-count">{course.count}</div>
-              </Link>
-            ))}
+      <section className={h.section}>
+        <div className={h.wrap}>
+          <div className={h.head}><h2>Entrance exams</h2><Link href="/exams">All exams</Link></div>
+          <div className={h.examGrid}>
+            {EXAMS.map((e) => (<Link key={e.name} href={e.href} className={h.exam}><b>{e.name}</b><span>{e.about}</span><em>Dates, syllabus and tips &rarr;</em></Link>))}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Top Colleges Section */}
-      <div className="section">
-        <div className="container">
-          <div className="section-header">
-            <span className="section-tag" style={{ background: "#fef3c7", color: "#d97706" }}>TOP RANKED</span>
-            <h2 className="section-title">🏆 India's Best Colleges</h2>
-            <p className="section-subtitle">Based on NIRF Rankings 2026</p>
-          </div>
-
-          <div className="colleges-grid">
-            {[
-              { name: "IIT Bombay", rank: "NIRF #3", fees: "₹2.2L/year", placement: "₹25 LPA", color: "#3b82f6" },
-              { name: "IIT Delhi", rank: "NIRF #2", fees: "₹2.2L/year", placement: "₹30 LPA", color: "#3b82f6" },
-              { name: "IIT Madras", rank: "NIRF #1", fees: "₹2.2L/year", placement: "₹28 LPA", color: "#3b82f6" },
-              { name: "AIIMS Delhi", rank: "NIRF #1", fees: "₹7.7K/year", placement: "₹15 LPA", color: "#10b981" },
-              { name: "IIM Ahmedabad", rank: "NIRF #1", fees: "₹23L/year", placement: "₹32 LPA", color: "#f59e0b" },
-              { name: "NIT Trichy", rank: "NIRF #8", fees: "₹1.5L/year", placement: "₹22 LPA", color: "#8b5cf6" },
-            ].map((college, i) => (
-              <div key={i} className="college-card">
-                <div className="college-header">
-                  <h3 className="college-name">{college.name}</h3>
-                  <span className="college-rank" style={{ background: college.color }}>{college.rank}</span>
-                </div>
-                <div className="college-fees">💰 {college.fees}</div>
-                <div className="college-placement">📊 {college.placement}</div>
-              </div>
-            ))}
-          </div>
+      <section className={h.section}>
+        <div className={`${h.wrap} ${h.band}`}>
+          <div><h2>Bihar Student Credit Card</h2><p>Understand the scheme, check eligibility and find colleges covered by it.</p></div>
+          <div className={h.bandBtns}><Link href="/bihar-credit-card" className={h.primary}>Scheme details</Link><Link href="/bihar-credit-card-eligible" className={h.outlineLight}>Eligible colleges</Link></div>
         </div>
-      </div>
-    </>
+      </section>
+
+      <section className={`${h.section} ${h.alt}`}>
+        <div className={h.wrap}>
+          <div className={h.head}><h2>How it works</h2></div>
+          <div className={h.steps}>{STEPS.map(([t, d], i) => (<div key={t} className={h.step}><span>{i + 1}</span><b>{t}</b><p>{d}</p></div>))}</div>
+        </div>
+      </section>
+
+      <section className={h.final}>
+        <div className={`${h.wrap} ${h.finalIn}`}>
+          <div><h2>Not sure which college is right for you?</h2><p>Talk to a counsellor. It is free.</p></div>
+          <div className={h.bandBtns}><a href={SITE.phoneHref} className={h.primary}>Call {SITE.phone}</a><a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" className={h.outlineLight}>WhatsApp us</a></div>
+        </div>
+
+      </section>
+    </div>
   );
 }
