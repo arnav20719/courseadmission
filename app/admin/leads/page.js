@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { Container, Button, TableSkeleton } from "../../components/ui";
+import { ChevronLeftIcon } from "../../components/ui/Icons";
 
 export default function AdminLeadsPage() {
   const [leads, setLeads] = useState([]);
@@ -9,54 +11,77 @@ export default function AdminLeadsPage() {
 
   useEffect(() => {
     fetch("/api/leads")
-      .then(res => res.json())
-      .then(data => {
-        setLeads(data);
+      .then((res) => res.json())
+      .then((data) => {
+        setLeads(Array.isArray(data) ? data : []);
         setLoading(false);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error("Error:", err);
         setLoading(false);
       });
   }, []);
 
-  if (loading) {
-    return <div style={{ padding: "40px", textAlign: "center" }}>Loading signups...</div>;
-  }
-
   return (
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "40px 20px" }}>
-      <h1 style={{ fontSize: "28px", marginBottom: "10px", color: "#1a1a2e" }}>📋 Student Signups</h1>
-      <p style={{ marginBottom: "20px", color: "#666" }}>Total: {leads.length} students have signed up</p>
-      
-      <div style={{ overflowX: "auto" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", background: "white", borderRadius: "12px", overflow: "hidden", boxShadow: "0 2px 10px rgba(0,0,0,0.05)" }}>
-          <thead>
-            <tr style={{ background: "#3b82f6", color: "white" }}>
-              <th style={{ padding: "12px", textAlign: "left" }}>Name</th>
-              <th style={{ padding: "12px", textAlign: "left" }}>Phone</th>
-              <th style={{ padding: "12px", textAlign: "left" }}>Course/Stream</th>
-              <th style={{ padding: "12px", textAlign: "left" }}>Email/Password</th>
-              <th style={{ padding: "12px", textAlign: "left" }}>Signup Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {leads.map((lead, idx) => (
-              <tr key={idx} style={{ borderBottom: "1px solid #eee" }}>
-                <td style={{ padding: "12px", color: "#333" }}>{lead.name}</td>
-                <td style={{ padding: "12px", color: "#333" }}>{lead.phone}</td>
-                <td style={{ padding: "12px", color: "#333" }}>{lead.stream || "-"}</td>
-                <td style={{ padding: "12px", color: "#333", fontSize: "12px" }}>{lead.message?.substring(0, 60)}...</td>
-                <td style={{ padding: "12px", color: "#333" }}>{new Date(lead.createdAt).toLocaleString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      
-      {leads.length === 0 && (
-        <p style={{ textAlign: "center", marginTop: "40px", color: "#666" }}>No signups yet. Ask students to sign up!</p>
-      )}
+    <div className="bg-white py-10 sm:py-14">
+      <Container>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#e4e4e4] pb-6">
+          <div>
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#004ce5] hover:underline"
+            >
+              <ChevronLeftIcon size={14} /> Admin Console
+            </Link>
+            <h1 className="mt-2 font-[var(--font-display)] text-[28px] font-semibold text-[#011845]">
+              Student Signups
+            </h1>
+            <p className="mt-1 text-[14px] text-[#52525c]">
+              Total: <strong className="text-[#011845]">{leads.length}</strong> students have signed up
+            </p>
+          </div>
+          <Button href="/admin" variant="secondary" size="sm">
+            Full Leads Table
+          </Button>
+        </div>
+
+        {loading ? (
+          <TableSkeleton rows={6} />
+        ) : leads.length === 0 ? (
+          <div className="border border-[#e4e4e4] bg-[#fafaf9] p-12 text-center text-[#52525c]">
+            No signups yet. Ask students to sign up!
+          </div>
+        ) : (
+          <div className="overflow-x-auto border border-[#e4e4e4]">
+            <table className="w-full min-w-[680px] border-collapse bg-white text-left text-[13px]">
+              <thead>
+                <tr className="bg-[#011845] text-white text-[11px] uppercase tracking-[0.06em]">
+                  <th className="p-3.5">Name</th>
+                  <th className="p-3.5">Phone</th>
+                  <th className="p-3.5">Course/Stream</th>
+                  <th className="p-3.5">Email/Password</th>
+                  <th className="p-3.5">Signup Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#e4e4e4]">
+                {leads.map((lead, idx) => (
+                  <tr key={idx} className="hover:bg-[#fafaf9]">
+                    <td className="p-3.5 font-semibold text-[#011845]">{lead.name}</td>
+                    <td className="p-3.5 font-[var(--font-mono)] text-[12px]">{lead.phone}</td>
+                    <td className="p-3.5 text-[#52525c]">{lead.stream || "-"}</td>
+                    <td className="p-3.5 text-[12px] text-[#52525c]">
+                      {lead.message?.substring(0, 60)}...
+                    </td>
+                    <td className="p-3.5 whitespace-nowrap text-[#616161]">
+                      {new Date(lead.createdAt).toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Container>
     </div>
   );
 }

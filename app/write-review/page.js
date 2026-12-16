@@ -2,6 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import {
+  Container,
+  Card,
+  Button,
+  Input,
+  Select,
+  Textarea,
+  FieldLabel,
+} from "../components/ui";
+import { ChevronLeftIcon, CheckCircleIcon, ArrowRightIcon } from "../components/ui/Icons";
 
 export default function WriteReviewPage() {
   const [formData, setFormData] = useState({
@@ -31,7 +41,7 @@ export default function WriteReviewPage() {
       } else {
         alert("Something went wrong. Please try again.");
       }
-    } catch (error) {
+    } catch {
       alert("Network error. Please try again.");
     } finally {
       setLoading(false);
@@ -44,114 +54,74 @@ export default function WriteReviewPage() {
 
   if (submitted) {
     return (
-      <div style={{ maxWidth: "800px", margin: "0 auto", padding: "60px 20px", textAlign: "center" }}>
-        <div style={{ background: "#dcfce7", padding: "40px", borderRadius: "16px" }}>
-          <h2 style={{ color: "#166534", marginBottom: "10px" }}>✅ Thank You for Your Review!</h2>
-          <p style={{ color: "#14532d" }}>Your review will help other students make informed decisions.</p>
-          <Link href="/" style={{ color: "#3b82f6", textDecoration: "none", display: "inline-block", marginTop: "20px" }}>← Back to Home</Link>
+      <Container size="narrow" className="py-20 text-center">
+        <div className="border border-[#bbf7d0] bg-[#dcfce7] p-10">
+          <CheckCircleIcon size={40} className="mx-auto text-[#006624]" />
+          <h1 className="mt-4 font-[var(--font-display)] text-[26px] font-semibold text-[#011845]">
+            Thank You for Your Review!
+          </h1>
+          <p className="mt-2 text-[14px] text-[#14532d]">
+            Your review will help other students make informed decisions.
+          </p>
+          <Button href="/" variant="primary" className="mt-6">
+            Back to Home
+          </Button>
         </div>
-      </div>
+      </Container>
     );
   }
 
   return (
-    <div style={{ maxWidth: "800px", margin: "0 auto", padding: "40px 20px" }}>
-      <Link href="/" style={{ color: "#3b82f6", textDecoration: "none", display: "inline-block", marginBottom: "20px" }}>← Back to Home</Link>
-      
-      <h1 style={{ fontSize: "32px", color: "#1e3a8a", marginBottom: "10px" }}>⭐ Write a College Review</h1>
-      <p style={{ color: "#4b5563", marginBottom: "30px" }}>Share your college experience to help future students.</p>
+    <div className="bg-white py-12 sm:py-16">
+      <Container size="narrow">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#004ce5] hover:text-[#003bb3]">
+          <ChevronLeftIcon size={15} /> Back to Home
+        </Link>
+        <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.6vw,2.75rem)] font-medium text-[#011845]">
+          Write a College Review
+        </h1>
+        <p className="mt-2 text-[15px] text-[#52525c]">
+          Share your campus experience to help incoming students evaluate academics, placements, and infrastructure.
+        </p>
 
-      <div style={{ background: "white", padding: "30px", borderRadius: "16px", boxShadow: "0 2px 10px rgba(0,0,0,0.1)" }}>
-        <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: "20px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontWeight: "bold", color: "#333" }}>Your Name *</label>
-            <input
-              type="text"
-              name="name"
-              required
-              value={formData.name}
-              onChange={handleChange}
-              style={{ width: "100%", padding: "12px", border: "1px solid #ccc", borderRadius: "8px", fontSize: "16px" }}
-              placeholder="Enter your full name"
-            />
-          </div>
-
-          <div style={{ marginBottom: "20px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontWeight: "bold", color: "#333" }}>College Name *</label>
-            <input
-              type="text"
-              name="college"
-              required
-              value={formData.college}
-              onChange={handleChange}
-              style={{ width: "100%", padding: "12px", border: "1px solid #ccc", borderRadius: "8px", fontSize: "16px" }}
-              placeholder="Enter college name"
-            />
-          </div>
-
-          <div style={{ marginBottom: "20px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontWeight: "bold", color: "#333" }}>Course Studied *</label>
-            <input
-              type="text"
-              name="course"
-              required
-              value={formData.course}
-              onChange={handleChange}
-              style={{ width: "100%", padding: "12px", border: "1px solid #ccc", borderRadius: "8px", fontSize: "16px" }}
-              placeholder="Enter your course name"
-            />
-          </div>
-
-          <div style={{ marginBottom: "20px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontWeight: "bold", color: "#333" }}>Rating (out of 5) *</label>
-            <select
-              name="rating"
-              required
-              value={formData.rating}
-              onChange={handleChange}
-              style={{ width: "100%", padding: "12px", border: "1px solid #ccc", borderRadius: "8px", fontSize: "16px", background: "white" }}
-            >
-              <option value="">Select Rating</option>
-              <option value="5">⭐⭐⭐⭐⭐ - Excellent (5/5)</option>
-              <option value="4">⭐⭐⭐⭐ - Very Good (4/5)</option>
-              <option value="3">⭐⭐⭐ - Good (3/5)</option>
-              <option value="2">⭐⭐ - Average (2/5)</option>
-              <option value="1">⭐ - Poor (1/5)</option>
-            </select>
-          </div>
-
-          <div style={{ marginBottom: "25px" }}>
-            <label style={{ display: "block", marginBottom: "8px", fontWeight: "bold", color: "#333" }}>Your Review *</label>
-            <textarea
-              name="review"
-              required
-              rows="6"
-              value={formData.review}
-              onChange={handleChange}
-              style={{ width: "100%", padding: "12px", border: "1px solid #ccc", borderRadius: "8px", fontSize: "16px", fontFamily: "inherit" }}
-              placeholder="Share your experience about academics, placement, faculty, infrastructure, etc..."
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              width: "100%",
-              padding: "14px",
-              background: loading ? "#94a3b8" : "#f59e0b",
-              color: "white",
-              border: "none",
-              borderRadius: "8px",
-              fontSize: "16px",
-              fontWeight: "bold",
-              cursor: loading ? "not-allowed" : "pointer",
-            }}
-          >
-            {loading ? "Submitting..." : "Submit Review"}
-          </button>
-        </form>
-      </div>
+        <Card className="mt-8 border-t-4 border-t-[#004ce5]" padding="p-6 sm:p-8">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <FieldLabel htmlFor="wr-name" required>Your Name</FieldLabel>
+              <Input id="wr-name" type="text" name="name" required value={formData.name} onChange={handleChange} placeholder="Enter your full name" />
+            </div>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <FieldLabel htmlFor="wr-college" required>College Name</FieldLabel>
+                <Input id="wr-college" type="text" name="college" required value={formData.college} onChange={handleChange} placeholder="Enter college name" />
+              </div>
+              <div>
+                <FieldLabel htmlFor="wr-course" required>Course Studied</FieldLabel>
+                <Input id="wr-course" type="text" name="course" required value={formData.course} onChange={handleChange} placeholder="Enter your course name" />
+              </div>
+            </div>
+            <div>
+              <FieldLabel htmlFor="wr-rating" required>Rating (out of 5)</FieldLabel>
+              <Select id="wr-rating" name="rating" required value={formData.rating} onChange={handleChange}>
+                <option value="">Select Rating</option>
+                <option value="5">5 / 5 — Excellent</option>
+                <option value="4">4 / 5 — Very Good</option>
+                <option value="3">3 / 5 — Good</option>
+                <option value="2">2 / 5 — Average</option>
+                <option value="1">1 / 5 — Poor</option>
+              </Select>
+            </div>
+            <div>
+              <FieldLabel htmlFor="wr-review" required>Your Review</FieldLabel>
+              <Textarea id="wr-review" name="review" required rows={6} value={formData.review} onChange={handleChange} placeholder="Share your experience about academics, placement, faculty, infrastructure..." />
+            </div>
+            <Button type="submit" disabled={loading} variant="primary" size="lg" fullWidth>
+              {loading ? "Submitting..." : "Submit Review"}
+              {!loading && <ArrowRightIcon size={15} />}
+            </Button>
+          </form>
+        </Card>
+      </Container>
     </div>
   );
 }

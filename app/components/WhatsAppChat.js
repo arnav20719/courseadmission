@@ -1,30 +1,17 @@
 "use client";
 
+import { WhatsAppIcon } from "./ui/Icons";
+
 export default function WhatsAppChat() {
   return (
-    <div style={{ position: "fixed", bottom: "20px", right: "20px", zIndex: 1000 }}>
-      <a
-        href="https://wa.me/918809976942?text=Hello%2C%20I%20need%20help%20with%20college%20admission"
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "10px",
-          background: "#25D366",
-          color: "white",
-          padding: "12px 24px",
-          borderRadius: "50px",
-          textDecoration: "none",
-          boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-          fontFamily: "sans-serif",
-          fontWeight: "bold",
-          fontSize: "16px"
-        }}
-      >
-        <span style={{ fontSize: "24px" }}>💬</span>
-        Chat on WhatsApp
-      </a>
-    </div>
+    <a
+      href="https://wa.me/918809976942?text=Hello%2C%20I%20need%20help%20with%20college%20admission"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat on WhatsApp"
+      className="fixed bottom-[122px] right-4 z-[60] flex h-12 w-12 items-center justify-center rounded-full bg-[#16a34a] text-white shadow-[0_8px_24px_rgba(1,24,69,0.22)] transition-transform duration-150 hover:scale-105 hover:bg-[#15803d]"
+    >
+      <WhatsAppIcon size={22} />
+    </a>
   );
 }

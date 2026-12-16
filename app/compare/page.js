@@ -1,7 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import {
+  Container,
+  Badge,
+  Button,
+  Input,
+  CollegeGridSkeleton,
+} from "../components/ui";
+import {
+  SearchIcon,
+  CloseIcon,
+  MapPinIcon,
+  BuildingIcon,
+  BookOpenIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CheckCircleIcon,
+} from "../components/ui/Icons";
 
 export default function ComparePage() {
   const [colleges, setColleges] = useState([]);
@@ -10,29 +27,32 @@ export default function ComparePage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
 
-  const fetchColleges = async (page = 1) => {
-    setLoading(true);
-    const params = new URLSearchParams({
-      page,
-      limit: 50,
-      ...(searchTerm && { search: searchTerm }),
-    });
-    
-    try {
-      const res = await fetch(`/api/colleges?${params}`);
-      const data = await res.json();
-      setColleges(data.colleges || []);
-      setPagination(data.pagination || { page: 1, totalPages: 1, total: 0 });
-    } catch (err) {
-      console.error("Error:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchColleges = useCallback(
+    async (page = 1, term = searchTerm) => {
+      setLoading(true);
+      const params = new URLSearchParams({
+        page,
+        limit: 50,
+        ...(term && { search: term }),
+      });
+
+      try {
+        const res = await fetch(`/api/colleges?${params}`);
+        const data = await res.json();
+        setColleges(data.colleges || []);
+        setPagination(data.pagination || { page: 1, totalPages: 1, total: 0 });
+      } catch (err) {
+        console.error("Error:", err);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [searchTerm]
+  );
 
   useEffect(() => {
-    fetchColleges(1);
-  }, [searchTerm]);
+    fetchColleges(1, searchTerm);
+  }, [searchTerm, fetchColleges]);
 
   const addToCompare = (college) => {
     if (selectedColleges.length >= 3) {
@@ -56,134 +76,259 @@ export default function ComparePage() {
     college.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  if (loading && colleges.length === 0) {
-    return (
-      <div style={{ padding: "40px", textAlign: "center", color: "black" }}>
-        Loading colleges...
-      </div>
-    );
-  }
-
   return (
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px" }}>
-      <Link href="/" style={{ color: "#3b82f6", textDecoration: "none", display: "inline-block", marginBottom: "20px" }}>
-        ← Back to Home
-      </Link>
+    <div className="bg-white">
+      <section className="hero-perspective-bg border-b border-[#e4e4e4] py-12 sm:py-16">
+        <Container>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#004ce5] hover:text-[#003bb3]"
+          >
+            <ChevronLeftIcon size={15} />
+            Back to Home
+          </Link>
+          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-medium leading-[1.1] text-[#011845]">
+            Compare Colleges Side by Side
+          </h1>
+          <p className="mt-2.5 max-w-[640px] text-[15px] text-[#52525c]">
+            Select up to 3 colleges to compare annual fees, stream focus,
+            ownership type, and location in one structured matrix.
+          </p>
+        </Container>
+      </section>
 
-      <h1 style={{ fontSize: "32px", color: "#1e3a8a", marginTop: "20px", marginBottom: "10px" }}>
-        📊 Compare Colleges
-      </h1>
-      <p style={{ color: "#4b5563", marginBottom: "30px" }}>
-        Select up to 3 colleges to compare fees, courses, location, and more.
-      </p>
-
-      {/* Selected Colleges Comparison Table */}
-      {selectedColleges.length > 0 && (
-        <div style={{ marginBottom: "40px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap" }}>
-            <h2 style={{ color: "#1f2937" }}>Comparison ({selectedColleges.length}/3)</h2>
-            <button onClick={clearComparison} style={{ padding: "8px 16px", background: "#ef4444", color: "white", border: "none", borderRadius: "8px", cursor: "pointer" }}>Clear All</button>
-          </div>
-
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", background: "white", borderRadius: "12px", overflow: "hidden" }}>
-              <thead>
-                <tr style={{ background: "#1e3a8a", color: "white" }}>
-                  <th style={{ padding: "15px", textAlign: "left", minWidth: "200px" }}>Parameter</th>
-                  {selectedColleges.map((college) => (
-                    <th key={college.id} style={{ padding: "15px", textAlign: "left", minWidth: "250px" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        {college.name}
-                        <button onClick={() => removeFromCompare(college.id)} style={{ background: "#ef4444", color: "white", border: "none", borderRadius: "5px", padding: "4px 8px", cursor: "pointer", fontSize: "12px" }}>✕</button>
-                      </div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr style={{ borderBottom: "1px solid #e2e8f0" }}>
-                  <td style={{ padding: "15px", fontWeight: "bold", color: "#1f2937", background: "#f8fafc" }}>📍 Location</td>
-                  {selectedColleges.map((college) => (
-                    <td key={college.id} style={{ padding: "15px", color: "black" }}>{college.city}, {college.state}</td>
-                  ))}
-                </tr>
-                <tr style={{ borderBottom: "1px solid #e2e8f0" }}>
-                  <td style={{ padding: "15px", fontWeight: "bold", color: "#1f2937", background: "#f8fafc" }}>🏛️ Type</td>
-                  {selectedColleges.map((college) => (
-                    <td key={college.id} style={{ padding: "15px", color: "black" }}>{college.type}</td>
-                  ))}
-                </tr>
-                <tr style={{ borderBottom: "1px solid #e2e8f0" }}>
-                  <td style={{ padding: "15px", fontWeight: "bold", color: "#1f2937", background: "#f8fafc" }}>📚 Stream</td>
-                  {selectedColleges.map((college) => (
-                    <td key={college.id} style={{ padding: "15px", color: "black" }}>{college.stream}</td>
-                  ))}
-                </tr>
-                <tr style={{ borderBottom: "1px solid #e2e8f0" }}>
-                  <td style={{ padding: "15px", fontWeight: "bold", color: "#1f2937", background: "#f8fafc" }}>💰 Fees (per year)</td>
-                  {selectedColleges.map((college) => (
-                    <td key={college.id} style={{ padding: "15px", color: "black" }}>
-                      {college.fees_ug_inr ? `₹${college.fees_ug_inr.toLocaleString()}` : "Not available"}
-                    </td>
-                  ))}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* College Selection Section */}
-      <div>
-        <h2 style={{ color: "#1f2937", marginBottom: "20px" }}>
-          {selectedColleges.length === 0 ? "Select Colleges to Compare" : "Add More Colleges (Max 3)"}
-        </h2>
-
-        <input
-          type="text"
-          placeholder="🔍 Search colleges by name..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          style={{ width: "100%", padding: "12px", marginBottom: "20px", border: "1px solid #ccc", borderRadius: "8px", fontSize: "16px" }}
-        />
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "20px" }}>
-          {filteredColleges.map((college) => {
-            const isSelected = selectedColleges.find((c) => c.id === college.id);
-            return (
-              <div key={college.id} style={{ border: "1px solid #e2e8f0", borderRadius: "12px", padding: "20px", background: "white", opacity: isSelected ? 0.6 : 1 }}>
-                <h3 style={{ fontSize: "18px", marginBottom: "8px", color: "#1e3a8a" }}>{college.name}</h3>
-                <p style={{ color: "#4b5563", marginBottom: "5px" }}>📍 {college.city}, {college.state}</p>
-                <p style={{ color: "#4b5563", marginBottom: "5px" }}>🏛️ {college.type}</p>
-                <p style={{ color: "#4b5563", marginBottom: "15px" }}>📚 {college.stream}</p>
-                {college.fees_ug_inr ? (
-                  <p style={{ marginTop: "10px", fontWeight: "bold", color: "#1f2937" }}>💰 ₹{college.fees_ug_inr.toLocaleString()}/year</p>
-                ) : (
-                  <p style={{ marginTop: "10px", color: "#9ca3af" }}>Fees: Not available</p>
-                )}
-                {!isSelected ? (
-                  <button onClick={() => addToCompare(college)} style={{ width: "100%", padding: "10px", marginTop: "15px", background: "#3b82f6", color: "white", border: "none", borderRadius: "8px", cursor: "pointer" }}>Add to Compare</button>
-                ) : (
-                  <button disabled style={{ width: "100%", padding: "10px", marginTop: "15px", background: "#9ca3af", color: "white", border: "none", borderRadius: "8px", cursor: "not-allowed" }}>Already Added</button>
-                )}
+      <section className="py-10 sm:py-14">
+        <Container>
+          {/* Comparison Matrix */}
+          {selectedColleges.length > 0 && (
+            <div className="mb-12">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-[var(--font-display)] text-[22px] font-semibold text-[#011845]">
+                  Comparison Matrix ({selectedColleges.length}/3)
+                </h2>
+                <Button variant="danger" size="sm" onClick={clearComparison}>
+                  Clear All
+                </Button>
               </div>
-            );
-          })}
-        </div>
 
-        {filteredColleges.length === 0 && !loading && (
-          <p style={{ textAlign: "center", marginTop: "40px", color: "#4b5563" }}>No colleges found matching your search.</p>
-        )}
+              <div className="overflow-x-auto border border-[#011845]">
+                <table className="w-full min-w-[640px] border-collapse bg-white text-left text-[14px]">
+                  <thead>
+                    <tr className="bg-[#011845] text-white">
+                      <th className="w-48 p-4 text-[12px] font-semibold uppercase tracking-[0.08em]">
+                        Parameter
+                      </th>
+                      {selectedColleges.map((college) => (
+                        <th key={college.id} className="min-w-[220px] p-4 border-l border-white/15">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="font-[var(--font-display)] text-[15px] font-semibold">
+                              {college.name}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => removeFromCompare(college.id)}
+                              aria-label={`Remove ${college.name}`}
+                              className="inline-flex h-7 w-7 shrink-0 items-center justify-center bg-[#b91c1c] text-white cursor-pointer hover:bg-[#991b1b]"
+                            >
+                              <CloseIcon size={13} />
+                            </button>
+                          </div>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#e4e4e4]">
+                    <tr>
+                      <th className="bg-[#fafaf9] p-4 font-semibold text-[#011845]">
+                        Location
+                      </th>
+                      {selectedColleges.map((college) => (
+                        <td key={college.id} className="p-4 border-l border-[#e4e4e4] text-[#121212]">
+                          {college.city}, {college.state}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th className="bg-[#fafaf9] p-4 font-semibold text-[#011845]">
+                        Type
+                      </th>
+                      {selectedColleges.map((college) => (
+                        <td key={college.id} className="p-4 border-l border-[#e4e4e4]">
+                          <Badge
+                            tone={
+                              college.type?.toLowerCase().includes("gov")
+                                ? "success"
+                                : "blue"
+                            }
+                          >
+                            {college.type}
+                          </Badge>
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th className="bg-[#fafaf9] p-4 font-semibold text-[#011845]">
+                        Stream
+                      </th>
+                      {selectedColleges.map((college) => (
+                        <td key={college.id} className="p-4 border-l border-[#e4e4e4] text-[#121212]">
+                          {college.stream}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <th className="bg-[#fafaf9] p-4 font-semibold text-[#011845]">
+                        Fees (per year)
+                      </th>
+                      {selectedColleges.map((college) => (
+                        <td
+                          key={college.id}
+                          className="p-4 border-l border-[#e4e4e4] font-semibold text-[#004ce5]"
+                        >
+                          {college.fees_ug_inr
+                            ? `₹${college.fees_ug_inr.toLocaleString()}`
+                            : "Not available"}
+                        </td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
 
-        {/* Pagination */}
-        {pagination.totalPages > 1 && (
-          <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginTop: "30px" }}>
-            <button onClick={() => fetchColleges(pagination.page - 1)} disabled={pagination.page === 1} style={{ padding: "8px 16px", background: pagination.page === 1 ? "#ccc" : "#3b82f6", color: "white", border: "none", borderRadius: "8px", cursor: "pointer" }}>← Previous</button>
-            <span style={{ padding: "8px 16px", background: "#1e3a8a", color: "white", borderRadius: "8px" }}>Page {pagination.page} of {pagination.totalPages}</span>
-            <button onClick={() => fetchColleges(pagination.page + 1)} disabled={pagination.page === pagination.totalPages} style={{ padding: "8px 16px", background: pagination.page === pagination.totalPages ? "#ccc" : "#3b82f6", color: "white", border: "none", borderRadius: "8px", cursor: "pointer" }}>Next →</button>
+          {/* Selection Section */}
+          <div>
+            <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="font-[var(--font-display)] text-[22px] font-semibold text-[#011845]">
+                {selectedColleges.length === 0
+                  ? "Select Colleges to Compare"
+                  : "Add More Colleges (Max 3)"}
+              </h2>
+              <Badge tone="blue">{selectedColleges.length} / 3 Selected</Badge>
+            </div>
+
+            <div className="relative mb-6">
+              <SearchIcon
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#616161]"
+              />
+              <Input
+                type="text"
+                aria-label="Search colleges by name"
+                placeholder="Search colleges by name..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+
+            {loading ? (
+              <CollegeGridSkeleton count={6} />
+            ) : filteredColleges.length === 0 ? (
+              <div className="border border-[#e4e4e4] bg-[#fafaf9] p-12 text-center text-[#52525c]">
+                No colleges found matching your search.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredColleges.map((college) => {
+                  const isSelected = Boolean(
+                    selectedColleges.find((c) => c.id === college.id)
+                  );
+                  return (
+                    <div
+                      key={college.id}
+                      className={`flex flex-col justify-between border p-6 transition-colors ${
+                        isSelected
+                          ? "border-[#004ce5] bg-[#e9f1ff]/40"
+                          : "border-[#e4e4e4] bg-white hover:border-[#011a53]"
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <Badge tone={isSelected ? "royal" : "neutral"}>
+                            <BuildingIcon size={12} />
+                            {college.type}
+                          </Badge>
+                          {isSelected && (
+                            <CheckCircleIcon size={18} className="text-[#004ce5]" />
+                          )}
+                        </div>
+                        <h3 className="mt-3 font-[var(--font-display)] text-[18px] font-semibold text-[#011845]">
+                          {college.name}
+                        </h3>
+                        <div className="mt-3 space-y-1 text-[13px] text-[#52525c]">
+                          <p className="flex items-center gap-2">
+                            <MapPinIcon size={14} className="text-[#004ce5]" />
+                            {college.city}, {college.state}
+                          </p>
+                          <p className="flex items-center gap-2">
+                            <BookOpenIcon size={14} className="text-[#004ce5]" />
+                            {college.stream}
+                          </p>
+                        </div>
+                        <p className="mt-4 text-[14px] font-semibold text-[#011845]">
+                          {college.fees_ug_inr
+                            ? `₹${college.fees_ug_inr.toLocaleString()}/year`
+                            : "Fees: Not available"}
+                        </p>
+                      </div>
+
+                      <div className="mt-5">
+                        {isSelected ? (
+                          <Button
+                            variant="subtle"
+                            fullWidth
+                            onClick={() => removeFromCompare(college.id)}
+                          >
+                            Remove from Compare
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="primary"
+                            fullWidth
+                            onClick={() => addToCompare(college)}
+                          >
+                            Add to Compare
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {pagination.totalPages > 1 && (
+              <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => fetchColleges(pagination.page - 1, searchTerm)}
+                  disabled={pagination.page === 1}
+                  className="min-h-[44px]"
+                >
+                  <ChevronLeftIcon size={15} />
+                  Previous
+                </Button>
+                <span className="inline-flex min-h-[44px] items-center bg-[#011845] px-5 text-[13px] font-semibold text-white">
+                  Page {pagination.page} of {pagination.totalPages}
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => fetchColleges(pagination.page + 1, searchTerm)}
+                  disabled={pagination.page === pagination.totalPages}
+                  className="min-h-[44px]"
+                >
+                  Next
+                  <ChevronRightIcon size={15} />
+                </Button>
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </Container>
+      </section>
     </div>
   );
 }

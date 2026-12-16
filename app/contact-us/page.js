@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Container, Card, Button, Input, Textarea, FieldLabel } from "../components/ui";
+import { ChevronLeftIcon, PhoneIcon, MailIcon, MapPinIcon, ClockIcon, CheckCircleIcon, ArrowRightIcon } from "../components/ui/Icons";
 
 export default function ContactUsPage() {
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", message: "" });
@@ -11,7 +13,7 @@ export default function ContactUsPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     setSubmitted(true);
     setLoading(false);
     setFormData({ name: "", email: "", phone: "", message: "" });
@@ -23,41 +25,104 @@ export default function ContactUsPage() {
   };
 
   return (
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "40px 20px" }}>
-      <Link href="/" style={{ color: "#3b82f6", textDecoration: "none", display: "inline-block", marginBottom: "20px" }}>← Back to Home</Link>
-      
-      <h1 style={{ fontSize: "36px", color: "#1e3a8a", marginBottom: "10px" }}>Contact Us</h1>
-      <p style={{ color: "#4b5563", marginBottom: "30px" }}>We are here to help you with your admission journey.</p>
+    <div className="bg-white">
+      <section className="hero-perspective-bg border-b border-[#e4e4e4] py-12 sm:py-16">
+        <Container>
+          <Link href="/" className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#004ce5] hover:text-[#003bb3]">
+            <ChevronLeftIcon size={15} /> Back to Home
+          </Link>
+          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-medium text-[#011845]">
+            Contact Us
+          </h1>
+          <p className="mt-2 text-[15px] text-[#52525c]">
+            We are here to help you with your admission journey.
+          </p>
+        </Container>
+      </section>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(350px, 1fr))", gap: "30px" }}>
-        {/* Contact Information */}
-        <div style={{ background: "#eff6ff", padding: "30px", borderRadius: "16px" }}>
-          <h2 style={{ color: "#1e3a8a", marginBottom: "20px" }}>Get in Touch</h2>
-          <p><strong>📞 Phone:</strong> <a href="tel:+918809976942" style={{ color: "#3b82f6", textDecoration: "none" }}>+91-8809976942</a></p>
-          <p><strong>📱 WhatsApp:</strong> <a href="https://wa.me/918809976942" target="_blank" style={{ color: "#3b82f6", textDecoration: "none" }}>+91-8809976942</a></p>
-          <p><strong>✉️ Email:</strong> <a href="mailto:rgarnaveducons@gmail.com" style={{ color: "#3b82f6", textDecoration: "none" }}>rgarnaveducons@gmail.com</a></p>
-          <p><strong>🏢 Address:</strong> RG ARNAV EDU CONSULTANCY, Begusarai, Bihar - 851117</p>
-          <p><strong>🕒 Working Hours:</strong> Mon-Sat, 10:00 AM – 7:00 PM</p>
-        </div>
+      <section className="py-12 sm:py-16">
+        <Container>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <Card tone="dark" className="lg:col-span-5 space-y-6" padding="p-7 sm:p-9">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7cc4ff]">
+                  Get in Touch
+                </p>
+                <h2 className="mt-1 font-[var(--font-display)] text-[24px] font-semibold text-white">
+                  CourseAdmission Desk
+                </h2>
+              </div>
+              <div className="space-y-4 text-[14px] text-white/85">
+                <p className="flex items-start gap-3">
+                  <PhoneIcon size={17} className="mt-0.5 text-[#7cc4ff] shrink-0" />
+                  <span>
+                    <strong className="block text-white">Phone &amp; WhatsApp</strong>
+                    <a href="tel:+918809976942" className="hover:underline">+91-8809976942</a>
+                  </span>
+                </p>
+                <p className="flex items-start gap-3">
+                  <MailIcon size={17} className="mt-0.5 text-[#7cc4ff] shrink-0" />
+                  <span>
+                    <strong className="block text-white">Email</strong>
+                    <a href="mailto:rgarnaveducons@gmail.com" className="hover:underline break-all">rgarnaveducons@gmail.com</a>
+                  </span>
+                </p>
+                <p className="flex items-start gap-3">
+                  <MapPinIcon size={17} className="mt-0.5 text-[#7cc4ff] shrink-0" />
+                  <span>
+                    <strong className="block text-white">Office Address</strong>
+                    RG ARNAV EDU CONSULTANCY, Begusarai, Bihar – 851117
+                  </span>
+                </p>
+                <p className="flex items-start gap-3">
+                  <ClockIcon size={17} className="mt-0.5 text-[#7cc4ff] shrink-0" />
+                  <span>
+                    <strong className="block text-white">Working Hours</strong>
+                    Mon–Sat, 10:00 AM – 7:00 PM
+                  </span>
+                </p>
+              </div>
+            </Card>
 
-        {/* Contact Form */}
-        <div style={{ background: "white", padding: "30px", borderRadius: "16px", boxShadow: "0 2px 10px rgba(0,0,0,0.1)" }}>
-          <h2 style={{ color: "#1e3a8a", marginBottom: "20px" }}>Send Us a Message</h2>
-          {submitted ? (
-            <div style={{ background: "#dcfce7", padding: "20px", borderRadius: "12px", textAlign: "center" }}>
-              <p style={{ color: "#166534", fontWeight: "bold" }}>✅ Thank you! We will get back to you within 24 hours.</p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit}>
-              <input type="text" name="name" placeholder="Your Name *" required value={formData.name} onChange={handleChange} style={{ width: "100%", padding: "12px", marginBottom: "15px", border: "1px solid #ccc", borderRadius: "8px" }} />
-              <input type="email" name="email" placeholder="Email Address *" required value={formData.email} onChange={handleChange} style={{ width: "100%", padding: "12px", marginBottom: "15px", border: "1px solid #ccc", borderRadius: "8px" }} />
-              <input type="tel" name="phone" placeholder="Mobile Number *" required value={formData.phone} onChange={handleChange} style={{ width: "100%", padding: "12px", marginBottom: "15px", border: "1px solid #ccc", borderRadius: "8px" }} />
-              <textarea name="message" placeholder="Your Message *" required rows="4" value={formData.message} onChange={handleChange} style={{ width: "100%", padding: "12px", marginBottom: "15px", border: "1px solid #ccc", borderRadius: "8px" }} />
-              <button type="submit" disabled={loading} style={{ width: "100%", padding: "14px", background: loading ? "#94a3b8" : "#3b82f6", color: "white", border: "none", borderRadius: "8px", fontWeight: "bold", cursor: "pointer" }}>{loading ? "Sending..." : "Send Message"}</button>
-            </form>
-          )}
-        </div>
-      </div>
+            <Card className="lg:col-span-7 border-t-4 border-t-[#004ce5]" padding="p-7 sm:p-9">
+              <h2 className="font-[var(--font-display)] text-[22px] font-semibold text-[#011845] mb-5">
+                Send Us a Message
+              </h2>
+              {submitted ? (
+                <div role="status" className="border border-[#bbf7d0] bg-[#dcfce7] p-8 text-center text-[#006624]">
+                  <CheckCircleIcon size={36} className="mx-auto mb-2" />
+                  <p className="text-[16px] font-semibold">Thank you! We will get back to you within 24 hours.</p>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div>
+                    <FieldLabel htmlFor="ct-name" required>Your Name</FieldLabel>
+                    <Input id="ct-name" type="text" name="name" placeholder="Your Name *" required value={formData.name} onChange={handleChange} />
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <FieldLabel htmlFor="ct-email" required>Email Address</FieldLabel>
+                      <Input id="ct-email" type="email" name="email" placeholder="Email Address *" required value={formData.email} onChange={handleChange} />
+                    </div>
+                    <div>
+                      <FieldLabel htmlFor="ct-phone" required>Mobile Number</FieldLabel>
+                      <Input id="ct-phone" type="tel" name="phone" placeholder="Mobile Number *" required value={formData.phone} onChange={handleChange} />
+                    </div>
+                  </div>
+                  <div>
+                    <FieldLabel htmlFor="ct-msg" required>Your Message</FieldLabel>
+                    <Textarea id="ct-msg" name="message" placeholder="Your Message *" required rows={4} value={formData.message} onChange={handleChange} />
+                  </div>
+                  <Button type="submit" disabled={loading} variant="primary" size="lg" fullWidth>
+                    {loading ? "Sending..." : "Send Message"}
+                    {!loading && <ArrowRightIcon size={15} />}
+                  </Button>
+                </form>
+              )}
+            </Card>
+          </div>
+        </Container>
+      </section>
     </div>
   );
 }

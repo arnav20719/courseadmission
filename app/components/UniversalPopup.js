@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Modal, Button, Input, Select, FieldLabel, FieldError } from "./ui";
+import { LockIcon, ArrowRightIcon, ShieldIcon } from "./ui/Icons";
 
 export default function UniversalPopup() {
   const [showPopup, setShowPopup] = useState(false);
@@ -22,15 +24,20 @@ export default function UniversalPopup() {
     if (hasSubmitted === "true") return;
 
     const handleLinkClick = (e) => {
-      const link = e.target.closest('a');
+      const link = e.target.closest("a");
       if (!link) return;
-      
+
       const href = link.getAttribute("href");
-      
-      if (href && (href.includes("/colleges/") || href.includes("/engineering") || href.includes("/medical"))) {
+
+      if (
+        href &&
+        (href.includes("/colleges/") ||
+          href.includes("/engineering") ||
+          href.includes("/medical"))
+      ) {
         e.preventDefault();
         e.stopPropagation();
-        
+
         setTargetUrl(href);
         const nameElement = link.querySelector("h3") || link.querySelector("h2") || link;
         const name = nameElement?.innerText || "College";
@@ -43,16 +50,15 @@ export default function UniversalPopup() {
     return () => document.removeEventListener("click", handleLinkClick, true);
   }, []);
 
-  // Name validation: minimum 3 characters, only letters and spaces
   const validateName = (name) => {
     if (!name.trim()) return "Name is required";
     if (name.trim().length < 3) return "Name must be at least 3 characters";
     if (name.length > 50) return "Name is too long";
-    if (!/^[a-zA-Z\s\.\-]+$/.test(name)) return "Name should only contain letters, spaces, dots, or hyphens";
+    if (!/^[a-zA-Z\s\.\-]+$/.test(name))
+      return "Name should only contain letters, spaces, dots, or hyphens";
     return "";
   };
 
-  // Phone validation: exactly 10 digits
   const validatePhone = (phone) => {
     if (!phone.trim()) return "Mobile number is required";
     if (!/^\d{10}$/.test(phone)) return "Mobile number must be exactly 10 digits";
@@ -62,29 +68,26 @@ export default function UniversalPopup() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
-    
-    // Clear error when user starts typing
     if (name === "name") setErrors({ ...errors, name: "" });
     if (name === "phone") setErrors({ ...errors, phone: "" });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Validate
+
     const nameError = validateName(formData.name);
     const phoneError = validatePhone(formData.phone);
-    
+
     if (nameError || phoneError) {
       setErrors({ name: nameError, phone: phoneError });
       return;
     }
-    
+
     if (!formData.course) {
       alert("Please select a course");
       return;
     }
-    
+
     setLoading(true);
 
     try {
@@ -103,154 +106,96 @@ export default function UniversalPopup() {
         localStorage.setItem("hasSubmitted", "true");
         localStorage.setItem("userName", formData.name);
         localStorage.setItem("userPhone", formData.phone);
-        
+
         setShowPopup(false);
         window.location.href = targetUrl;
       } else {
         alert("Something went wrong. Please try again.");
       }
-    } catch (error) {
+    } catch {
       alert("Network error. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  if (!showPopup) return null;
-
   return (
-    <div style={{
-      position: "fixed",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      background: "rgba(0,0,0,0.85)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      zIndex: 9999,
-    }}>
-      <div style={{
-        background: "white",
-        padding: "35px",
-        borderRadius: "20px",
-        maxWidth: "450px",
-        width: "90%",
-        position: "relative",
-        textAlign: "center",
-      }}>
-        <button
-          onClick={() => setShowPopup(false)}
-          style={{
-            position: "absolute",
-            top: "15px",
-            right: "20px",
-            background: "none",
-            border: "none",
-            fontSize: "24px",
-            cursor: "pointer",
-          }}
-        >
-          ✕
-        </button>
+    <Modal
+      isOpen={showPopup}
+      onClose={() => setShowPopup(false)}
+      title="Get Admission Guidance"
+      subtitle={`Enter your details to unlock ${collegeName}.`}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <FieldLabel htmlFor="up-name" required>
+            Full Name
+          </FieldLabel>
+          <Input
+            id="up-name"
+            type="text"
+            name="name"
+            placeholder="Full Name (min. 3 characters)"
+            value={formData.name}
+            hasError={Boolean(errors.name)}
+            onChange={handleChange}
+          />
+          <FieldError>{errors.name}</FieldError>
+        </div>
 
-        <div style={{ fontSize: "48px", marginBottom: "10px" }}>🎓</div>
-        <h2 style={{ color: "#1e3a8a", marginBottom: "10px" }}>Get Admission Guidance</h2>
-        <p style={{ color: "#4b5563", marginBottom: "25px" }}>
-          Enter details to unlock <strong>{collegeName}</strong>
-        </p>
+        <div>
+          <FieldLabel htmlFor="up-phone" required>
+            10-Digit Mobile Number
+          </FieldLabel>
+          <Input
+            id="up-phone"
+            type="tel"
+            name="phone"
+            placeholder="10-digit Mobile Number"
+            value={formData.phone}
+            maxLength={10}
+            hasError={Boolean(errors.phone)}
+            onChange={handleChange}
+          />
+          <FieldError>{errors.phone}</FieldError>
+        </div>
 
-        <form onSubmit={handleSubmit}>
-          <div style={{ textAlign: "left", marginBottom: "15px" }}>
-            <input
-              type="text"
-              name="name"
-              placeholder="Full Name (min. 3 characters) *"
-              value={formData.name}
-              onChange={handleChange}
-              style={{
-                width: "100%",
-                padding: "14px",
-                border: errors.name ? "1px solid #ef4444" : "1px solid #ddd",
-                borderRadius: "10px",
-                fontSize: "16px",
-                boxSizing: "border-box",
-              }}
-            />
-            {errors.name && <p style={{ color: "#ef4444", fontSize: "12px", margin: "5px 0 0 0" }}>{errors.name}</p>}
-          </div>
-
-          <div style={{ textAlign: "left", marginBottom: "15px" }}>
-            <input
-              type="tel"
-              name="phone"
-              placeholder="10-digit Mobile Number *"
-              value={formData.phone}
-              onChange={handleChange}
-              maxLength={10}
-              style={{
-                width: "100%",
-                padding: "14px",
-                border: errors.phone ? "1px solid #ef4444" : "1px solid #ddd",
-                borderRadius: "10px",
-                fontSize: "16px",
-                boxSizing: "border-box",
-              }}
-            />
-            {errors.phone && <p style={{ color: "#ef4444", fontSize: "12px", margin: "5px 0 0 0" }}>{errors.phone}</p>}
-          </div>
-
-          <select
+        <div>
+          <FieldLabel htmlFor="up-course" required>
+            Interested Course
+          </FieldLabel>
+          <Select
+            id="up-course"
             name="course"
             required
             value={formData.course}
             onChange={handleChange}
-            style={{
-              width: "100%",
-              padding: "14px",
-              marginBottom: "20px",
-              border: "1px solid #ddd",
-              borderRadius: "10px",
-              fontSize: "16px",
-              background: "white",
-              boxSizing: "border-box",
-            }}
           >
             <option value="">Select Interested Course *</option>
-            <option value="Engineering (B.Tech)">🔧 Engineering (B.Tech)</option>
-            <option value="Medical (MBBS)">🩺 Medical (MBBS)</option>
-            <option value="Management (MBA/BBA)">📈 Management (MBA/BBA)</option>
-            <option value="Computer Applications (BCA/MCA)">💻 Computer Applications (BCA/MCA)</option>
-            <option value="Commerce (B.Com/M.Com)">💰 Commerce (B.Com/M.Com)</option>
-            <option value="Arts (BA/MA)">🎨 Arts (BA/MA)</option>
-            <option value="Law (LL.B)">⚖️ Law (LL.B)</option>
-            <option value="Pharmacy (B.Pharm)">💊 Pharmacy (B.Pharm)</option>
-          </select>
-          
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              width: "100%",
-              padding: "14px",
-              background: loading ? "#94a3b8" : "#3b82f6",
-              color: "white",
-              border: "none",
-              borderRadius: "10px",
-              fontSize: "16px",
-              fontWeight: "bold",
-              cursor: "pointer",
-            }}
-          >
-            {loading ? "Submitting..." : "🔓 Unlock Details →"}
-          </button>
-        </form>
+            <option value="Engineering (B.Tech)">Engineering (B.Tech)</option>
+            <option value="Medical (MBBS)">Medical (MBBS)</option>
+            <option value="Management (MBA/BBA)">Management (MBA/BBA)</option>
+            <option value="Computer Applications (BCA/MCA)">
+              Computer Applications (BCA/MCA)
+            </option>
+            <option value="Commerce (B.Com/M.Com)">Commerce (B.Com/M.Com)</option>
+            <option value="Arts (BA/MA)">Arts (BA/MA)</option>
+            <option value="Law (LL.B)">Law (LL.B)</option>
+            <option value="Pharmacy (B.Pharm)">Pharmacy (B.Pharm)</option>
+          </Select>
+        </div>
 
-        <p style={{ fontSize: "12px", color: "#9ca3af", marginTop: "20px" }}>
-          ✅ We respect your privacy. No spam calls.
+        <Button type="submit" disabled={loading} variant="primary" size="lg" fullWidth>
+          <LockIcon size={14} />
+          {loading ? "Submitting..." : "Unlock Details"}
+          {!loading && <ArrowRightIcon size={15} />}
+        </Button>
+
+        <p className="flex items-center justify-center gap-1.5 text-[12px] text-[#616161]">
+          <ShieldIcon size={14} className="text-[#006624]" />
+          We respect your privacy. No spam calls.
         </p>
-      </div>
-    </div>
+      </form>
+    </Modal>
   );
 }

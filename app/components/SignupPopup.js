@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Modal, Button, Input, Select, FieldLabel, FieldError } from "./ui";
+import { ArrowRightIcon } from "./ui/Icons";
 
 export default function SignupPopup({ isOpen, onClose, onSuccess }) {
   const [step, setStep] = useState(1);
@@ -28,20 +30,21 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
 
   const validatePhone = (phone) => {
     if (!phone) return "Mobile number is required";
-    if (!/^[6-9]\d{9}$/.test(phone)) return "Enter 10-digit mobile number starting with 6-9";
+    if (!/^[6-9]\d{9}$/.test(phone))
+      return "Enter 10-digit mobile number starting with 6-9";
     return "";
   };
 
   const validateEmail = (email) => {
     if (!email) return "Email is required";
-    if (!/^[^\s@]+@([^\s@.,]+\.)+[^\s@.,]{2,}$/.test(email)) return "Enter valid email";
+    if (!/^[^\s@]+@([^\s@.,]+\.)+[^\s@.,]{2,}$/.test(email))
+      return "Enter valid email";
     return "";
   };
 
   const validatePassword = (password) => {
     if (!password) return "Password is required";
-    // UPDATED: Minimum 8 characters
-    if (password.length < 8) return "Password must be at least 8 characters"; 
+    if (password.length < 8) return "Password must be at least 8 characters";
     return "";
   };
 
@@ -51,7 +54,7 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
       setErrors({ phone: phoneError });
       return false;
     }
-    
+
     setLoading(true);
     try {
       const response = await fetch("/api/send-otp", {
@@ -60,17 +63,15 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
         body: JSON.stringify({ phone: formData.phone }),
       });
       const data = await response.json();
-      
+
       if (response.ok) {
         setSentOtp(data.otp);
-        // UPDATED: Safe OTP alert
-        if (data.otp) alert(`Dev OTP: ${data.otp}`); else alert("OTP sent to your mobile number.");
+        if (data.otp) alert(`Dev OTP: ${data.otp}`);
+        else alert("OTP sent to your mobile number.");
         setStep(2);
-        
-        // Start resend timer
         setResendTimer(60);
         const timer = setInterval(() => {
-          setResendTimer(prev => {
+          setResendTimer((prev) => {
             if (prev <= 1) clearInterval(timer);
             return prev - 1;
           });
@@ -78,7 +79,7 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
       } else {
         alert(data.error || "Failed to send OTP");
       }
-    } catch (error) {
+    } catch {
       alert("Network error. Please try again.");
     } finally {
       setLoading(false);
@@ -90,7 +91,7 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
       setErrors({ otp: "Please enter 6-digit OTP" });
       return;
     }
-    
+
     setLoading(true);
     try {
       const response = await fetch("/api/verify-otp", {
@@ -99,14 +100,14 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
         body: JSON.stringify({ phone: formData.phone, otp: otp }),
       });
       const data = await response.json();
-      
+
       if (response.ok) {
         setStep(3);
         setErrors({});
       } else {
         setErrors({ otp: data.error || "Invalid OTP" });
       }
-    } catch (error) {
+    } catch {
       setErrors({ otp: "Verification failed. Please try again." });
     } finally {
       setLoading(false);
@@ -117,22 +118,22 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
     const nameError = validateName(formData.name);
     const emailError = validateEmail(formData.email);
     const passwordError = validatePassword(formData.password);
-    
+
     if (nameError || emailError || passwordError) {
       setErrors({ name: nameError, email: emailError, password: passwordError });
       return;
     }
-    
+
     if (!formData.course) {
       setErrors({ course: "Please select a course" });
       return;
     }
-    
+
     if (!formData.city) {
       setErrors({ city: "Please select your city" });
       return;
     }
-    
+
     setLoading(true);
     try {
       const response = await fetch("/api/signup", {
@@ -148,9 +149,9 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
           otp: otp,
         }),
       });
-      
+
       const data = await response.json();
-      
+
       if (response.ok) {
         localStorage.setItem("userName", formData.name);
         localStorage.setItem("userPhone", formData.phone);
@@ -162,74 +163,198 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
       } else {
         alert(data.error || "Signup failed. Please try again.");
       }
-    } catch (error) {
+    } catch {
       alert("Network error. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
+  const titles = {
+    1: "Create Account",
+    2: "Verify OTP",
+    3: "Complete Profile",
+  };
+
   return (
-    <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.8)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 10000 }} onClick={onClose}>
-      <div style={{ background: "white", borderRadius: "24px", maxWidth: "500px", width: "90%", padding: "40px", position: "relative", maxHeight: "90vh", overflowY: "auto" }} onClick={(e) => e.stopPropagation()}>
-        
-        <button onClick={onClose} style={{ position: "absolute", top: "15px", right: "20px", background: "none", border: "none", fontSize: "24px", cursor: "pointer" }}>✕</button>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={titles[step]}
+      subtitle={`Step ${step} of 3 — Free student access to college details and counseling.`}
+      maxWidth="max-w-[480px]"
+    >
+      {/* Step Progress Bar */}
+      <div className="mb-6 grid grid-cols-3 gap-1.5" aria-hidden="true">
+        {[1, 2, 3].map((n) => (
+          <div
+            key={n}
+            className={`h-1 transition-colors ${n <= step ? "bg-[#004ce5]" : "bg-[#e4e4e4]"}`}
+          />
+        ))}
+      </div>
 
-        {step === 1 && (
-          <>
-            <h2 style={{ fontSize: "24px", textAlign: "center", marginBottom: "20px" }}>Create Account</h2>
-            <input type="text" placeholder="Full Name *" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "8px" }} />
-            {errors.name && <p style={{ color: "red", fontSize: "12px", marginTop: "-5px", marginBottom: "10px" }}>{errors.name}</p>}
-            
-            <div style={{ display: "flex", gap: "10px" }}>
-              <select style={{ width: "30%", padding: "12px", border: "1px solid #ddd", borderRadius: "8px" }}><option>+91</option></select>
-              <input type="tel" placeholder="Mobile Number *" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value.slice(0,10) })} style={{ width: "70%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "8px" }} />
+      {step === 1 && (
+        <div className="space-y-4">
+          <div>
+            <FieldLabel htmlFor="su-name" required>
+              Full Name
+            </FieldLabel>
+            <Input
+              id="su-name"
+              type="text"
+              placeholder="Enter your full name"
+              value={formData.name}
+              hasError={Boolean(errors.name)}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            />
+            <FieldError>{errors.name}</FieldError>
+          </div>
+
+          <div>
+            <FieldLabel htmlFor="su-phone" required>
+              Mobile Number
+            </FieldLabel>
+            <div className="flex gap-2">
+              <Select aria-label="Country code" className="w-[88px] shrink-0">
+                <option>+91</option>
+              </Select>
+              <Input
+                id="su-phone"
+                type="tel"
+                placeholder="10-digit mobile number"
+                value={formData.phone}
+                hasError={Boolean(errors.phone)}
+                onChange={(e) =>
+                  setFormData({ ...formData, phone: e.target.value.slice(0, 10) })
+                }
+              />
             </div>
-            {errors.phone && <p style={{ color: "red", fontSize: "12px", marginBottom: "10px" }}>{errors.phone}</p>}
-            
-            <button onClick={sendOtp} disabled={loading} style={{ width: "100%", padding: "12px", background: loading ? "#ccc" : "#ff6b35", color: "white", border: "none", borderRadius: "8px", fontWeight: "bold", cursor: "pointer" }}>{loading ? "Sending..." : "Send OTP →"}</button>
-          </>
-        )}
+            <FieldError>{errors.phone}</FieldError>
+          </div>
 
-        {step === 2 && (
-          <>
-            <h2 style={{ fontSize: "24px", textAlign: "center", marginBottom: "10px" }}>Verify OTP</h2>
-            <p style={{ textAlign: "center", marginBottom: "20px" }}>OTP sent to {formData.phone}</p>
-            <input type="text" placeholder="Enter 6-digit OTP" value={otp} onChange={(e) => setOtp(e.target.value.slice(0,6))} style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "8px", textAlign: "center", fontSize: "20px", letterSpacing: "5px" }} />
-            {errors.otp && <p style={{ color: "red", fontSize: "12px", marginBottom: "10px" }}>{errors.otp}</p>}
-            
-            <div style={{ display: "flex", gap: "10px" }}>
-              <button onClick={() => setStep(1)} style={{ flex: 1, padding: "12px", background: "#ddd", border: "none", borderRadius: "8px", cursor: "pointer" }}>Back</button>
-              <button onClick={verifyOtp} disabled={loading} style={{ flex: 1, padding: "12px", background: loading ? "#ccc" : "#ff6b35", color: "white", border: "none", borderRadius: "8px", fontWeight: "bold", cursor: "pointer" }}>{loading ? "Verifying..." : "Verify OTP"}</button>
-            </div>
-            
-            {resendTimer > 0 ? (
-              <p style={{ textAlign: "center", marginTop: "15px", fontSize: "12px" }}>Resend OTP in {resendTimer}s</p>
-            ) : (
-              <button onClick={sendOtp} style={{ width: "100%", marginTop: "15px", padding: "10px", background: "none", border: "none", color: "#ff6b35", cursor: "pointer" }}>Resend OTP</button>
-            )}
-          </>
-        )}
+          <Button
+            onClick={sendOtp}
+            disabled={loading}
+            variant="primary"
+            size="lg"
+            fullWidth
+          >
+            {loading ? "Sending..." : "Send OTP"}
+            {!loading && <ArrowRightIcon size={15} />}
+          </Button>
+        </div>
+      )}
 
-        {step === 3 && (
-          <>
-            <h2 style={{ fontSize: "24px", textAlign: "center", marginBottom: "20px" }}>Complete Profile</h2>
-            <input type="email" placeholder="Email Address *" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "8px" }} />
-            {errors.email && <p style={{ color: "red", fontSize: "12px", marginBottom: "10px" }}>{errors.email}</p>}
-            
-            <input type="password" placeholder="Create Password (min 8 chars) *" value={formData.password} onChange={(e) => setFormData({ ...formData, password: e.target.value })} style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "8px" }} />
-            {errors.password && <p style={{ color: "red", fontSize: "12px", marginBottom: "10px" }}>{errors.password}</p>}
-            
-            <select value={formData.course} onChange={(e) => setFormData({ ...formData, course: e.target.value })} style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "8px" }}>
+      {step === 2 && (
+        <div className="space-y-4">
+          <p className="border border-[#c8daff] bg-[#e9f1ff] px-3.5 py-2.5 text-[13px] text-[#011845]">
+            OTP sent to <strong>{formData.phone}</strong>
+            {sentOtp ? "" : ""}
+          </p>
+
+          <div>
+            <FieldLabel htmlFor="su-otp" required>
+              6-Digit OTP
+            </FieldLabel>
+            <Input
+              id="su-otp"
+              type="text"
+              placeholder="------"
+              value={otp}
+              hasError={Boolean(errors.otp)}
+              onChange={(e) => setOtp(e.target.value.slice(0, 6))}
+              className="text-center font-[var(--font-mono)] text-[20px] tracking-[0.4em]"
+            />
+            <FieldError>{errors.otp}</FieldError>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Button onClick={() => setStep(1)} variant="secondary" fullWidth>
+              Back
+            </Button>
+            <Button onClick={verifyOtp} disabled={loading} variant="primary" fullWidth>
+              {loading ? "Verifying..." : "Verify OTP"}
+            </Button>
+          </div>
+
+          {resendTimer > 0 ? (
+            <p className="text-center text-[12px] text-[#616161]">
+              Resend OTP in {resendTimer}s
+            </p>
+          ) : (
+            <Button onClick={sendOtp} variant="ghost" size="sm" fullWidth>
+              Resend OTP
+            </Button>
+          )}
+        </div>
+      )}
+
+      {step === 3 && (
+        <div className="space-y-4">
+          <div>
+            <FieldLabel htmlFor="su-email" required>
+              Email Address
+            </FieldLabel>
+            <Input
+              id="su-email"
+              type="email"
+              placeholder="name@example.com"
+              value={formData.email}
+              hasError={Boolean(errors.email)}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            />
+            <FieldError>{errors.email}</FieldError>
+          </div>
+
+          <div>
+            <FieldLabel htmlFor="su-pass" required>
+              Create Password
+            </FieldLabel>
+            <Input
+              id="su-pass"
+              type="password"
+              placeholder="Create Password (min 8 chars)"
+              value={formData.password}
+              hasError={Boolean(errors.password)}
+              onChange={(e) =>
+                setFormData({ ...formData, password: e.target.value })
+              }
+            />
+            <FieldError>{errors.password}</FieldError>
+          </div>
+
+          <div>
+            <FieldLabel htmlFor="su-course" required>
+              Select Course
+            </FieldLabel>
+            <Select
+              id="su-course"
+              value={formData.course}
+              hasError={Boolean(errors.course)}
+              onChange={(e) =>
+                setFormData({ ...formData, course: e.target.value })
+              }
+            >
               <option value="">Select Course *</option>
               <option value="Engineering">Engineering (B.Tech/BE)</option>
               <option value="Medical">Medical (MBBS/BDS)</option>
               <option value="Management">Management (BBA/MBA)</option>
               <option value="Computer">Computer (BCA/MCA)</option>
-            </select>
-            {errors.course && <p style={{ color: "red", fontSize: "12px", marginBottom: "10px" }}>{errors.course}</p>}
-            
-            <select value={formData.city} onChange={(e) => setFormData({ ...formData, city: e.target.value })} style={{ width: "100%", padding: "12px", marginBottom: "20px", border: "1px solid #ddd", borderRadius: "8px" }}>
+            </Select>
+            <FieldError>{errors.course}</FieldError>
+          </div>
+
+          <div>
+            <FieldLabel htmlFor="su-city" required>
+              Select City
+            </FieldLabel>
+            <Select
+              id="su-city"
+              value={formData.city}
+              hasError={Boolean(errors.city)}
+              onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+            >
               <option value="">Select City *</option>
               <option value="Patna">Patna</option>
               <option value="Delhi">Delhi</option>
@@ -237,13 +362,22 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
               <option value="Bangalore">Bangalore</option>
               <option value="Chennai">Chennai</option>
               <option value="Kolkata">Kolkata</option>
-            </select>
-            {errors.city && <p style={{ color: "red", fontSize: "12px", marginBottom: "20px" }}>{errors.city}</p>}
-            
-            <button onClick={handleSubmit} disabled={loading} style={{ width: "100%", padding: "12px", background: loading ? "#ccc" : "#ff6b35", color: "white", border: "none", borderRadius: "8px", fontWeight: "bold", cursor: "pointer" }}>{loading ? "Creating Account..." : "Complete Sign Up →"}</button>
-          </>
-        )}
-      </div>
-    </div>
+            </Select>
+            <FieldError>{errors.city}</FieldError>
+          </div>
+
+          <Button
+            onClick={handleSubmit}
+            disabled={loading}
+            variant="primary"
+            size="lg"
+            fullWidth
+          >
+            {loading ? "Creating Account..." : "Complete Sign Up"}
+            {!loading && <ArrowRightIcon size={15} />}
+          </Button>
+        </div>
+      )}
+    </Modal>
   );
 }

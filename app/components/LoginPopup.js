@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Modal, Button, Input, FieldLabel, FieldError } from "./ui";
+import { ArrowRightIcon } from "./ui/Icons";
 
 export default function LoginPopup({ isOpen, onClose, onSuccess }) {
   const [step, setStep] = useState("login");
@@ -24,7 +26,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
       setError("Please enter email or phone number");
       return;
     }
-    
+
     setLoading(true);
     try {
       const response = await fetch("/api/login", {
@@ -33,7 +35,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
         body: JSON.stringify(loginData),
       });
       const data = await response.json();
-      
+
       if (response.ok) {
         localStorage.setItem("userName", data.name);
         localStorage.setItem("userPhone", data.phone);
@@ -44,7 +46,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
       } else {
         setError(data.error || "Invalid credentials");
       }
-    } catch (error) {
+    } catch {
       setError("Network error. Please try again.");
     } finally {
       setLoading(false);
@@ -56,7 +58,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
       setError("Enter valid 10-digit mobile number");
       return;
     }
-    
+
     setLoading(true);
     try {
       const response = await fetch("/api/send-otp", {
@@ -65,14 +67,14 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
         body: JSON.stringify({ phone: otpData.phone }),
       });
       const data = await response.json();
-      
+
       if (response.ok) {
         setSentOtp(data.otp);
         alert(`Your OTP is: ${data.otp} (Demo - In production, this will be sent via SMS)`);
         setResetStep(2);
         setResendTimer(60);
         const timer = setInterval(() => {
-          setResendTimer(prev => {
+          setResendTimer((prev) => {
             if (prev <= 1) clearInterval(timer);
             return prev - 1;
           });
@@ -80,7 +82,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
       } else {
         setError(data.error || "Failed to send OTP");
       }
-    } catch (error) {
+    } catch {
       setError("Network error. Please try again.");
     } finally {
       setLoading(false);
@@ -92,7 +94,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
       setError("Enter 6-digit OTP");
       return;
     }
-    
+
     setLoading(true);
     try {
       const response = await fetch("/api/verify-otp", {
@@ -100,7 +102,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone: otpData.phone, otp: otpData.otp }),
       });
-      
+
       if (response.ok) {
         setResetStep(3);
         setError("");
@@ -108,7 +110,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
         const data = await response.json();
         setError(data.error || "Invalid OTP");
       }
-    } catch (error) {
+    } catch {
       setError("Verification failed");
     } finally {
       setLoading(false);
@@ -120,7 +122,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
       setError("Password must be at least 6 characters");
       return;
     }
-    
+
     setLoading(true);
     try {
       const response = await fetch("/api/forgot-password", {
@@ -133,7 +135,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
         }),
       });
       const data = await response.json();
-      
+
       if (response.ok) {
         alert("Password reset successfully! Please login with your new password.");
         setStep("login");
@@ -142,7 +144,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
       } else {
         setError(data.error || "Failed to reset password");
       }
-    } catch (error) {
+    } catch {
       setError("Network error. Please try again.");
     } finally {
       setLoading(false);
@@ -150,75 +152,232 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
   };
 
   return (
-    <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.8)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 10000 }} onClick={onClose}>
-      <div style={{ background: "white", borderRadius: "24px", maxWidth: "450px", width: "90%", padding: "40px", position: "relative" }} onClick={(e) => e.stopPropagation()}>
-        
-        <button onClick={onClose} style={{ position: "absolute", top: "15px", right: "20px", background: "none", border: "none", fontSize: "24px", cursor: "pointer" }}>✕</button>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={step === "login" ? "Welcome Back" : "Reset Password"}
+      subtitle={
+        step === "login"
+          ? "Sign in with your email or mobile number."
+          : `Step ${resetStep} of 3 — Recover access via OTP verification.`
+      }
+    >
+      {step === "login" && (
+        <div className="space-y-4">
+          <div>
+            <FieldLabel htmlFor="login-email">Email Address</FieldLabel>
+            <Input
+              id="login-email"
+              type="email"
+              placeholder="name@example.com"
+              value={loginData.email}
+              onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+            />
+          </div>
 
-        {step === "login" && (
-          <>
-            <h2 style={{ fontSize: "24px", textAlign: "center", marginBottom: "20px" }}>Welcome Back!</h2>
-            
-            <input type="email" placeholder="Email Address" value={loginData.email} onChange={(e) => setLoginData({ ...loginData, email: e.target.value })} style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "8px" }} />
-            
-            <div style={{ textAlign: "center", marginBottom: "10px", color: "#999" }}>OR</div>
-            
-            <input type="tel" placeholder="Mobile Number" value={loginData.phone} onChange={(e) => setLoginData({ ...loginData, phone: e.target.value.slice(0,10) })} style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "8px" }} />
-            
-            <input type="password" placeholder="Password" value={loginData.password} onChange={(e) => setLoginData({ ...loginData, password: e.target.value })} style={{ width: "100%", padding: "12px", marginBottom: "10px", border: "1px solid #ddd", borderRadius: "8px" }} />
-            
-            {error && <p style={{ color: "red", fontSize: "12px", marginBottom: "10px", textAlign: "center" }}>{error}</p>}
-            
-            <button onClick={handleLogin} disabled={loading} style={{ width: "100%", padding: "12px", background: loading ? "#ccc" : "#ff6b35", color: "white", border: "none", borderRadius: "8px", fontWeight: "bold", cursor: "pointer" }}>{loading ? "Logging in..." : "Login →"}</button>
-            
-            <div style={{ textAlign: "center", marginTop: "15px" }}>
-              <button onClick={() => setStep("forgot")} style={{ background: "none", border: "none", color: "#ff6b35", cursor: "pointer", fontSize: "14px" }}>Forgot Password?</button>
-            </div>
-            
-            <p style={{ textAlign: "center", marginTop: "15px", fontSize: "12px" }}>
-              Don't have an account? <button onClick={() => { onClose(); setTimeout(() => document.querySelector('.signup-btn')?.click(), 100); }} style={{ color: "#ff6b35", background: "none", border: "none", cursor: "pointer" }}>Sign Up</button>
-            </p>
-          </>
-        )}
+          <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#616161]">
+            <span className="h-px flex-1 bg-[#e4e4e4]" />
+            OR
+            <span className="h-px flex-1 bg-[#e4e4e4]" />
+          </div>
 
-        {step === "forgot" && (
-          <>
-            <h2 style={{ fontSize: "24px", textAlign: "center", marginBottom: "20px" }}>Reset Password</h2>
-            
-            {resetStep === 1 && (
-              <>
-                <input type="tel" placeholder="Registered Mobile Number" value={otpData.phone} onChange={(e) => setOtpData({ ...otpData, phone: e.target.value.slice(0,10) })} style={{ width: "100%", padding: "12px", marginBottom: "15px", border: "1px solid #ddd", borderRadius: "8px" }} />
-                <button onClick={sendResetOtp} disabled={loading} style={{ width: "100%", padding: "12px", background: loading ? "#ccc" : "#ff6b35", color: "white", border: "none", borderRadius: "8px", fontWeight: "bold", cursor: "pointer" }}>{loading ? "Sending..." : "Send OTP →"}</button>
-              </>
-            )}
-            
-            {resetStep === 2 && (
-              <>
-                <p style={{ textAlign: "center", marginBottom: "15px" }}>OTP sent to {otpData.phone}</p>
-                <input type="text" placeholder="Enter OTP" value={otpData.otp} onChange={(e) => setOtpData({ ...otpData, otp: e.target.value.slice(0,6) })} style={{ width: "100%", padding: "12px", marginBottom: "15px", border: "1px solid #ddd", borderRadius: "8px", textAlign: "center", fontSize: "18px", letterSpacing: "5px" }} />
-                <button onClick={verifyResetOtp} disabled={loading} style={{ width: "100%", padding: "12px", background: loading ? "#ccc" : "#ff6b35", color: "white", border: "none", borderRadius: "8px", fontWeight: "bold", cursor: "pointer" }}>{loading ? "Verifying..." : "Verify OTP"}</button>
-                
-                {resendTimer > 0 ? (
-                  <p style={{ textAlign: "center", marginTop: "15px", fontSize: "12px" }}>Resend OTP in {resendTimer}s</p>
-                ) : (
-                  <button onClick={sendResetOtp} style={{ width: "100%", marginTop: "15px", padding: "10px", background: "none", border: "none", color: "#ff6b35", cursor: "pointer" }}>Resend OTP</button>
-                )}
-              </>
-            )}
-            
-            {resetStep === 3 && (
-              <>
-                <input type="password" placeholder="New Password (min 6 characters)" value={otpData.newPassword} onChange={(e) => setOtpData({ ...otpData, newPassword: e.target.value })} style={{ width: "100%", padding: "12px", marginBottom: "15px", border: "1px solid #ddd", borderRadius: "8px" }} />
-                <button onClick={resetPassword} disabled={loading} style={{ width: "100%", padding: "12px", background: loading ? "#ccc" : "#ff6b35", color: "white", border: "none", borderRadius: "8px", fontWeight: "bold", cursor: "pointer" }}>{loading ? "Resetting..." : "Reset Password →"}</button>
-              </>
-            )}
-            
-            {error && <p style={{ color: "red", fontSize: "12px", marginTop: "15px", textAlign: "center" }}>{error}</p>}
-            
-            <button onClick={() => { setStep("login"); setResetStep(1); setError(""); }} style={{ width: "100%", marginTop: "15px", padding: "10px", background: "none", border: "none", color: "#666", cursor: "pointer" }}>Back to Login</button>
-          </>
-        )}
-      </div>
-    </div>
+          <div>
+            <FieldLabel htmlFor="login-phone">Mobile Number</FieldLabel>
+            <Input
+              id="login-phone"
+              type="tel"
+              placeholder="10-digit mobile number"
+              value={loginData.phone}
+              onChange={(e) =>
+                setLoginData({ ...loginData, phone: e.target.value.slice(0, 10) })
+              }
+            />
+          </div>
+
+          <div>
+            <FieldLabel htmlFor="login-password" required>
+              Password
+            </FieldLabel>
+            <Input
+              id="login-password"
+              type="password"
+              placeholder="Enter your password"
+              value={loginData.password}
+              onChange={(e) =>
+                setLoginData({ ...loginData, password: e.target.value })
+              }
+            />
+          </div>
+
+          <FieldError className="text-center">{error}</FieldError>
+
+          <Button
+            onClick={handleLogin}
+            disabled={loading}
+            variant="primary"
+            size="lg"
+            fullWidth
+          >
+            {loading ? "Logging in..." : "Login"}
+            {!loading && <ArrowRightIcon size={15} />}
+          </Button>
+
+          <div className="flex items-center justify-between border-t border-[#e4e4e4] pt-4 text-[13px]">
+            <button
+              type="button"
+              onClick={() => {
+                setStep("forgot");
+                setError("");
+              }}
+              className="font-semibold text-[#004ce5] hover:underline cursor-pointer"
+            >
+              Forgot Password?
+            </button>
+            <span className="text-[#52525c]">
+              New here?{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  setTimeout(() => document.querySelector(".signup-btn")?.click(), 100);
+                }}
+                className="font-semibold text-[#011845] hover:text-[#004ce5] cursor-pointer"
+              >
+                Sign Up
+              </button>
+            </span>
+          </div>
+        </div>
+      )}
+
+      {step === "forgot" && (
+        <div className="space-y-4">
+          {/* Progress indicator */}
+          <div className="grid grid-cols-3 gap-1.5 mb-2" aria-hidden="true">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className={`h-1 ${n <= resetStep ? "bg-[#004ce5]" : "bg-[#e4e4e4]"}`}
+              />
+            ))}
+          </div>
+
+          {resetStep === 1 && (
+            <>
+              <div>
+                <FieldLabel htmlFor="fp-phone" required>
+                  Registered Mobile Number
+                </FieldLabel>
+                <Input
+                  id="fp-phone"
+                  type="tel"
+                  placeholder="10-digit mobile number"
+                  value={otpData.phone}
+                  onChange={(e) =>
+                    setOtpData({ ...otpData, phone: e.target.value.slice(0, 10) })
+                  }
+                />
+              </div>
+              <Button
+                onClick={sendResetOtp}
+                disabled={loading}
+                variant="primary"
+                size="lg"
+                fullWidth
+              >
+                {loading ? "Sending..." : "Send OTP"}
+                {!loading && <ArrowRightIcon size={15} />}
+              </Button>
+            </>
+          )}
+
+          {resetStep === 2 && (
+            <>
+              <p className="text-[13px] text-[#52525c] bg-[#e9f1ff] border border-[#c8daff] px-3 py-2.5">
+                OTP sent to <strong>{otpData.phone}</strong>
+                {sentOtp ? "" : ""}
+              </p>
+              <div>
+                <FieldLabel htmlFor="fp-otp" required>
+                  6-Digit OTP
+                </FieldLabel>
+                <Input
+                  id="fp-otp"
+                  type="text"
+                  placeholder="------"
+                  value={otpData.otp}
+                  onChange={(e) =>
+                    setOtpData({ ...otpData, otp: e.target.value.slice(0, 6) })
+                  }
+                  className="text-center font-[var(--font-mono)] text-[20px] tracking-[0.4em]"
+                />
+              </div>
+              <Button
+                onClick={verifyResetOtp}
+                disabled={loading}
+                variant="primary"
+                size="lg"
+                fullWidth
+              >
+                {loading ? "Verifying..." : "Verify OTP"}
+              </Button>
+              {resendTimer > 0 ? (
+                <p className="text-center text-[12px] text-[#616161]">
+                  Resend OTP in {resendTimer}s
+                </p>
+              ) : (
+                <Button onClick={sendResetOtp} variant="ghost" size="sm" fullWidth>
+                  Resend OTP
+                </Button>
+              )}
+            </>
+          )}
+
+          {resetStep === 3 && (
+            <>
+              <div>
+                <FieldLabel htmlFor="fp-newpass" required>
+                  New Password
+                </FieldLabel>
+                <Input
+                  id="fp-newpass"
+                  type="password"
+                  placeholder="Minimum 6 characters"
+                  value={otpData.newPassword}
+                  onChange={(e) =>
+                    setOtpData({ ...otpData, newPassword: e.target.value })
+                  }
+                />
+              </div>
+              <Button
+                onClick={resetPassword}
+                disabled={loading}
+                variant="primary"
+                size="lg"
+                fullWidth
+              >
+                {loading ? "Resetting..." : "Reset Password"}
+                {!loading && <ArrowRightIcon size={15} />}
+              </Button>
+            </>
+          )}
+
+          <FieldError className="text-center">{error}</FieldError>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            fullWidth
+            onClick={() => {
+              setStep("login");
+              setResetStep(1);
+              setError("");
+            }}
+          >
+            Back to Login
+          </Button>
+        </div>
+      )}
+    </Modal>
   );
 }

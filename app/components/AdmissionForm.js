@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Button, Input, Textarea, FieldLabel } from "./ui";
+import { CheckCircleIcon, ArrowRightIcon } from "./ui/Icons";
 
 export default function AdmissionForm({ collegeName }) {
   const [name, setName] = useState("");
@@ -17,7 +19,11 @@ export default function AdmissionForm({ collegeName }) {
       const response = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, message: `${message} - College: ${collegeName}` }),
+        body: JSON.stringify({
+          name,
+          phone,
+          message: `${message} - College: ${collegeName}`,
+        }),
       });
 
       if (response.ok) {
@@ -28,7 +34,7 @@ export default function AdmissionForm({ collegeName }) {
       } else {
         alert("Submission failed. Please try again.");
       }
-    } catch (error) {
+    } catch {
       alert("Network error. Please try again.");
     } finally {
       setLoading(false);
@@ -37,92 +43,64 @@ export default function AdmissionForm({ collegeName }) {
 
   if (submitted) {
     return (
-      <div style={{ background: "#dcfce7", padding: "20px", borderRadius: "12px", textAlign: "center" }}>
-        <h3 style={{ color: "black", margin: "0 0 10px 0" }}>✅ Thank you!</h3>
-        <p style={{ color: "black", margin: 0 }}>We'll contact you within 24 hours.</p>
+      <div
+        role="status"
+        className="border border-[#bbf7d0] bg-[#dcfce7] p-6 text-center text-[#006624]"
+      >
+        <CheckCircleIcon size={30} className="mx-auto mb-2" />
+        <h3 className="text-[16px] font-semibold">Thank you!</h3>
+        <p className="mt-1 text-[13px] text-[#14532d]">
+          We&apos;ll contact you within 24 hours.
+        </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div style={{ marginBottom: "15px" }}>
-        <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold", color: "black" }}>Full Name *</label>
-        <input
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <FieldLabel htmlFor="af-name" required>
+          Full Name
+        </FieldLabel>
+        <Input
+          id="af-name"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
-          style={{
-            color: "black",
-            width: "100%",
-            padding: "12px",
-            border: "1px solid #ccc",
-            borderRadius: "8px",
-            fontSize: "16px",
-            backgroundColor: "white"
-          }}
           placeholder="Enter your full name"
         />
       </div>
 
-      <div style={{ marginBottom: "15px" }}>
-        <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold", color: "black" }}>Phone Number *</label>
-        <input
+      <div>
+        <FieldLabel htmlFor="af-phone" required>
+          Phone Number
+        </FieldLabel>
+        <Input
+          id="af-phone"
           type="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           required
-          style={{
-            color: "black",
-            width: "100%",
-            padding: "12px",
-            border: "1px solid #ccc",
-            borderRadius: "8px",
-            fontSize: "16px",
-            backgroundColor: "white"
-          }}
           placeholder="Enter your mobile number"
         />
       </div>
 
-      <div style={{ marginBottom: "20px" }}>
-        <label style={{ display: "block", marginBottom: "5px", fontWeight: "bold", color: "black" }}>Message (Optional)</label>
-        <textarea
+      <div>
+        <FieldLabel htmlFor="af-message">Message (Optional)</FieldLabel>
+        <Textarea
+          id="af-message"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           rows={3}
-          style={{
-            color: "black",
-            width: "100%",
-            padding: "12px",
-            border: "1px solid #ccc",
-            borderRadius: "8px",
-            fontSize: "16px",
-            fontFamily: "inherit",
-            backgroundColor: "white"
-          }}
           placeholder="Any specific questions?"
         />
       </div>
 
-      <button
-        type="submit"
-        disabled={loading}
-        style={{
-          width: "100%",
-          padding: "14px",
-          background: loading ? "#ccc" : "#3b82f6",
-          color: "white",
-          border: "none",
-          borderRadius: "8px",
-          fontSize: "16px",
-          fontWeight: "bold",
-          cursor: loading ? "not-allowed" : "pointer"
-        }}
-      >
+      <Button type="submit" disabled={loading} variant="primary" size="lg" fullWidth>
         {loading ? "Submitting..." : "Submit Inquiry"}
-      </button>
+        {!loading && <ArrowRightIcon size={15} />}
+      </Button>
     </form>
   );
 }

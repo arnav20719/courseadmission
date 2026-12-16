@@ -1,20 +1,35 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import {
+  Container,
+  Badge,
+  Button,
+  Input,
+  Select,
+  CollegeGridSkeleton,
+} from "../components/ui";
+import {
+  SearchIcon,
+  MapPinIcon,
+  BuildingIcon,
+  ArrowRightIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "../components/ui/Icons";
+
+const ITEMS_PER_PAGE = 20;
 
 export default function MedicalPage() {
   const [colleges, setColleges] = useState([]);
-  const [filteredColleges, setFilteredColleges] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedState, setSelectedState] = useState("");
   const [loading, setLoading] = useState(true);
   const [states, setStates] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 20;
 
   useEffect(() => {
-    setLoading(true);
     fetch("/api/bihar-eligible-colleges")
       .then((res) => res.json())
       .then((data) => {
@@ -22,103 +37,219 @@ export default function MedicalPage() {
           const medicalColleges = data.filter((college) => {
             const name = (college["College Name"] || "").toLowerCase();
             const type = (college["Institute Type"] || "").toLowerCase();
-            return name.includes("medical") || name.includes("nursing") || name.includes("pharmacy") || name.includes("dental") || name.includes("ayurveda") || name.includes("homeopathy") || type === "medical";
+            return (
+              name.includes("medical") ||
+              name.includes("nursing") ||
+              name.includes("pharmacy") ||
+              name.includes("dental") ||
+              name.includes("ayurveda") ||
+              name.includes("homeopathy") ||
+              type === "medical"
+            );
           });
           setColleges(medicalColleges);
-          setFilteredColleges(medicalColleges);
-          const uniqueStates = [...new Set(medicalColleges.map((c) => c.State).filter(Boolean))].sort();
+          const uniqueStates = [
+            ...new Set(medicalColleges.map((c) => c.State).filter(Boolean)),
+          ].sort();
           setStates(uniqueStates);
         }
         setLoading(false);
       })
-      .catch((err) => { console.error(err); setLoading(false); });
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
   }, []);
 
-  useEffect(() => {
+  const filteredColleges = useMemo(() => {
     let filtered = colleges;
-    if (searchTerm) filtered = filtered.filter((c) => (c["College Name"])?.toLowerCase().includes(searchTerm.toLowerCase()));
-    if (selectedState) filtered = filtered.filter((c) => c.State === selectedState);
-    setFilteredColleges(filtered);
-    setCurrentPage(1);
+    if (searchTerm) {
+      const q = searchTerm.toLowerCase();
+      filtered = filtered.filter((c) =>
+        c["College Name"]?.toLowerCase().includes(q)
+      );
+    }
+    if (selectedState) {
+      filtered = filtered.filter((c) => c.State === selectedState);
+    }
+    return filtered;
   }, [searchTerm, selectedState, colleges]);
 
-  const clearFilters = () => { setSearchTerm(""); setSelectedState(""); };
-  const totalPages = Math.ceil(filteredColleges.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedColleges = filteredColleges.slice(startIndex, startIndex + itemsPerPage);
+  const totalPages = Math.max(1, Math.ceil(filteredColleges.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedColleges = filteredColleges.slice(
+    (safePage - 1) * ITEMS_PER_PAGE,
+    safePage * ITEMS_PER_PAGE
+  );
 
-  if (loading) {
-    return (
-      <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px", textAlign: "center" }}>
-        <Link href="/" style={{ color: "#3b82f6", textDecoration: "none", display: "inline-block", marginBottom: "20px" }}>← Back to Home</Link>
-        <div style={{ marginTop: "50px" }}>
-          <div style={{ display: "inline-block", width: "40px", height: "40px", border: "4px solid #e5e7eb", borderTop: "4px solid #dc2626", borderRadius: "50%", animation: "spin 1s linear infinite" }}></div>
-          <p style={{ marginTop: "20px", color: "#6b7280" }}>Loading medical colleges...</p>
-        </div>
-        <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
-      </div>
-    );
-  }
+  const clearFilters = () => {
+    setSearchTerm("");
+    setSelectedState("");
+    setCurrentPage(1);
+  };
 
   return (
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "12px", paddingTop: "20px" }}>
-      <Link href="/" style={{ color: "#3b82f6", textDecoration: "none", display: "inline-block", marginBottom: "16px", fontSize: "14px" }}>← Back to Home</Link>
-
-      <div style={{ background: "linear-gradient(135deg, #be123c, #e11d48)", color: "white", padding: "24px 16px", borderRadius: "16px", textAlign: "center", marginBottom: "20px" }}>
-        <h1 style={{ fontSize: "clamp(22px, 5vw, 32px)", fontWeight: "bold", marginBottom: "8px" }}>Medical Colleges</h1>
-        <p style={{ fontSize: "clamp(28px, 8vw, 42px)", fontWeight: "bold", marginBottom: "8px" }}>{filteredColleges.length}+</p>
-        <p style={{ fontSize: "clamp(14px, 4vw, 16px)" }}>Medical Colleges in India</p>
-      </div>
-
-      {/* Search and Filters - Responsive */}
-      <div style={{ background: "#f0fdf4", padding: "16px", borderRadius: "12px", marginBottom: "20px" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-            <input type="text" placeholder="🔍 Search medical college..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={{ padding: "12px", border: "1px solid #ccc", borderRadius: "8px", flex: 1, minWidth: "200px", fontSize: "14px", minHeight: "44px" }} />
-            <select value={selectedState} onChange={(e) => setSelectedState(e.target.value)} style={{ padding: "12px", border: "1px solid #ccc", borderRadius: "8px", backgroundColor: "white", flex: 1, minWidth: "150px", fontSize: "14px", minHeight: "44px" }}><option value="">📌 All States ({states.length})</option>{states.map((s) => <option key={s} value={s}>{s}</option>)}</select>
-            <button onClick={clearFilters} style={{ padding: "12px 20px", background: "#6b7280", color: "white", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "bold", minHeight: "44px" }}>Clear</button>
+    <div className="bg-white">
+      <section className="subpage-hero-navy pt-14 pb-16 sm:pt-20 sm:pb-24 text-center text-white">
+        <Container>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#7cc4ff]">
+            &lt; MBBS, BDS &amp; Healthcare · 2026 &gt;
+          </p>
+          <h1 className="mx-auto mt-4 max-w-[780px] font-[var(--font-display)] text-[clamp(2.25rem,4.5vw,3.75rem)] font-medium leading-[1.08] tracking-[-0.025em]">
+            Medical Colleges in India
+          </h1>
+          <p className="mx-auto mt-4 max-w-[600px] text-[15px] sm:text-[17px] text-white/85">
+            Discover {filteredColleges.length} medical, nursing, pharmacy,
+            dental, and AYUSH colleges eligible for Bihar Student Credit Card &amp; admissions support.
+          </p>
+          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <Button href="/counselling" variant="primary" size="lg">
+              Free Counseling
+            </Button>
+            <Button href="/neet-2026" variant="light" size="lg">
+              NEET 2026 Guide
+            </Button>
           </div>
+        </Container>
+      </section>
+
+      <Container className="-mt-10 relative z-10">
+        <div className="grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-y-0 sm:divide-x divide-[#e4e4e4] border border-[#e4e4e4] bg-white">
+          {[
+            { title: "AIIMS & Govt Seats", desc: "Top public medical colleges admitted through NEET UG." },
+            { title: "Allied Healthcare", desc: "Includes BDS, BAMS, B.Sc Nursing, and Pharmacy programs." },
+            { title: "Cutoff & Counselling", desc: "Free support for state quota and All India counseling." },
+          ].map((item) => (
+            <div key={item.title} className="p-6 text-left">
+              <h2 className="font-[var(--font-display)] text-[18px] font-semibold text-[#011845]">
+                {item.title}
+              </h2>
+              <p className="mt-1.5 text-[13px] text-[#52525c]">{item.desc}</p>
+            </div>
+          ))}
         </div>
-      </div>
+      </Container>
 
-      {/* College Grid - Responsive */}
-      {paginatedColleges.length === 0 ? (
-        <p>No medical colleges found.</p>
-      ) : (
-        <>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "16px" }}>
-            {paginatedColleges.map((college, idx) => (
-              <div key={college.id || idx} style={{ border: "1px solid #e5e7eb", borderRadius: "12px", padding: "16px", backgroundColor: "white", transition: "box-shadow 0.2s" }}>
-                <h3 style={{ fontSize: "clamp(16px, 4vw, 18px)", fontWeight: "bold", color: "#1f2937", marginBottom: "8px" }}>{startIndex + idx + 1}. {college["College Name"] || "Unknown College"}</h3>
-                {college["University"] && <p style={{ margin: "6px 0", color: "#4b5563", fontSize: "13px" }}>🏛️ {college["University"]}</p>}
-                <p style={{ margin: "6px 0", color: "#4b5563", fontSize: "13px" }}>📍 {college["District Name"]}, {college.State || "Bihar"}</p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "10px" }}>
-                  <span style={{ background: "#dbeafe", padding: "4px 10px", borderRadius: "20px", fontSize: "11px", fontWeight: "bold" }}>🏥 Medical</span>
-                  <span style={{ background: college["Institute Type"] === "Government" ? "#dcfce7" : "#fef3c7", padding: "4px 10px", borderRadius: "20px", fontSize: "11px" }}>🏢 {college["Institute Type"] || "Private"}</span>
-                  {college["Pincode"] && <span style={{ background: "#f3f4f6", padding: "4px 10px", borderRadius: "20px", fontSize: "11px" }}>📮 PIN: {college["Pincode"]}</span>}
-                </div>
-                <div style={{ marginTop: "12px", paddingTop: "10px", borderTop: "1px solid #e5e7eb" }}>
-                  <a href={`/bihar-college/${college.slug || college.id}`} style={{ color: "#e11d48", textDecoration: "none", fontWeight: "bold", fontSize: "13px" }}>View Details →</a>
-                </div>
-              </div>
-            ))}
+      <section className="py-10 sm:py-14">
+        <Container>
+          <div className="mb-8 grid grid-cols-1 gap-3 md:grid-cols-12">
+            <div className="relative md:col-span-7">
+              <SearchIcon
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#616161]"
+              />
+              <Input
+                type="text"
+                aria-label="Search medical colleges"
+                placeholder="Search medical colleges by name..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="pl-10"
+              />
+            </div>
+            <div className="md:col-span-3">
+              <Select
+                aria-label="Filter by state"
+                value={selectedState}
+                onChange={(e) => {
+                  setSelectedState(e.target.value);
+                  setCurrentPage(1);
+                }}
+              >
+                <option value="">All States ({states.length})</option>
+                {states.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="md:col-span-2">
+              <Button
+                variant="subtle"
+                fullWidth
+                onClick={clearFilters}
+                disabled={!searchTerm && !selectedState}
+              >
+                Clear
+              </Button>
+            </div>
           </div>
 
-          {/* Pagination - Mobile Friendly */}
-          {totalPages > 1 && (
-            <div style={{ marginTop: "24px" }}>
-              <div style={{ display: "flex", justifyContent: "center", gap: "8px", flexWrap: "wrap" }}>
-                <button onClick={() => setCurrentPage(1)} disabled={currentPage === 1} style={{ padding: "10px 16px", background: currentPage === 1 ? "#9ca3af" : "#e11d48", color: "white", border: "none", borderRadius: "8px", cursor: currentPage === 1 ? "not-allowed" : "pointer", fontWeight: "bold", minHeight: "44px", fontSize: "14px" }}>First</button>
-                <button onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1} style={{ padding: "10px 16px", background: currentPage === 1 ? "#9ca3af" : "#e11d48", color: "white", border: "none", borderRadius: "8px", cursor: currentPage === 1 ? "not-allowed" : "pointer", fontWeight: "bold", minHeight: "44px", fontSize: "14px" }}>Prev</button>
-                <span style={{ padding: "10px 16px", background: "#1e3a8a", color: "white", borderRadius: "8px", fontWeight: "bold", minWidth: "70px", textAlign: "center", fontSize: "14px" }}>{currentPage} / {totalPages}</span>
-                <button onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} style={{ padding: "10px 16px", background: currentPage === totalPages ? "#9ca3af" : "#e11d48", color: "white", border: "none", borderRadius: "8px", cursor: currentPage === totalPages ? "not-allowed" : "pointer", fontWeight: "bold", minHeight: "44px", fontSize: "14px" }}>Next</button>
-                <button onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages} style={{ padding: "10px 16px", background: currentPage === totalPages ? "#9ca3af" : "#e11d48", color: "white", border: "none", borderRadius: "8px", cursor: currentPage === totalPages ? "not-allowed" : "pointer", fontWeight: "bold", minHeight: "44px", fontSize: "14px" }}>Last</button>
-              </div>
-              <p style={{ fontSize: "12px", marginTop: "12px", textAlign: "center", color: "#6b7280" }}>Showing {paginatedColleges.length} of {filteredColleges.length} medical colleges</p>
+          {loading ? (
+            <CollegeGridSkeleton count={9} />
+          ) : paginatedColleges.length === 0 ? (
+            <div className="border border-[#e4e4e4] bg-[#fafaf9] p-12 text-center">
+              <p className="text-[15px] text-[#52525c]">
+                No medical colleges matched your search.
+              </p>
+              <Button href="/colleges" variant="primary" className="mt-5">
+                Browse All Colleges
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {paginatedColleges.map((college) => (
+                <Link
+                  key={college.id || college.slug}
+                  href={`/bihar-college/${college.slug}`}
+                  className="group flex flex-col justify-between border border-[#e4e4e4] bg-white p-6 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[#004ce5]"
+                >
+                  <div>
+                    <Badge tone="success">
+                      <BuildingIcon size={12} />
+                      {college["Institute Type"] || "Medical"}
+                    </Badge>
+                    <h3 className="mt-4 font-[var(--font-display)] text-[19px] font-semibold text-[#011845] group-hover:text-[#004ce5] transition-colors">
+                      {college["College Name"]}
+                    </h3>
+                    <p className="mt-3 flex items-center gap-2 text-[13px] text-[#52525c]">
+                      <MapPinIcon size={14} className="shrink-0 text-[#004ce5]" />
+                      <span>
+                        {college["District Name"] ? `${college["District Name"]}, ` : ""}
+                        {college.State || "India"}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="mt-5 flex items-center justify-between border-t border-[#e4e4e4] pt-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#011845] group-hover:text-[#004ce5]">
+                    <span>View Details</span>
+                    <ArrowRightIcon size={14} />
+                  </div>
+                </Link>
+              ))}
             </div>
           )}
-        </>
-      )}
+
+          {totalPages > 1 && (
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={safePage === 1}
+                className="min-h-[44px]"
+              >
+                <ChevronLeftIcon size={15} /> Previous
+              </Button>
+              <span className="inline-flex min-h-[44px] items-center bg-[#011845] px-5 text-[13px] font-semibold text-white">
+                Page {safePage} of {totalPages}
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={safePage === totalPages}
+                className="min-h-[44px]"
+              >
+                Next <ChevronRightIcon size={15} />
+              </Button>
+            </div>
+          )}
+        </Container>
+      </section>
     </div>
   );
 }

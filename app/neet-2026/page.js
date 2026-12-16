@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Container, Card, Button, Input, Textarea } from "../components/ui";
+import { ChevronLeftIcon, CheckCircleIcon, ArrowRightIcon } from "../components/ui/Icons";
 
 export default function NEETPage() {
   const [formData, setFormData] = useState({ name: "", phone: "", email: "", query: "" });
@@ -11,7 +13,7 @@ export default function NEETPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     setSubmitted(true);
     setLoading(false);
     setFormData({ name: "", phone: "", email: "", query: "" });
@@ -23,108 +25,130 @@ export default function NEETPage() {
   };
 
   return (
-    <div style={{ maxWidth: "1200px", margin: "0 auto", padding: "40px 20px" }}>
-      <Link href="/" style={{ color: "#3b82f6", textDecoration: "none", display: "inline-block", marginBottom: "20px" }}>← Back to Home</Link>
-      
-      <h1 style={{ fontSize: "36px", color: "#1e3a8a", marginBottom: "10px" }}>🩺 NEET 2026 – National Eligibility cum Entrance Test</h1>
-      <p style={{ color: "#4b5563", marginBottom: "30px" }}>Complete guide for NEET 2026 – India's largest medical entrance exam for MBBS, BDS, BAMS, BHMS, and other medical courses.</p>
+    <div className="bg-white">
+      <section className="hero-perspective-bg border-b border-[#e4e4e4] py-12 sm:py-16">
+        <Container>
+          <Link href="/" className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#004ce5] hover:text-[#003bb3]">
+            <ChevronLeftIcon size={15} /> Back to Home
+          </Link>
+          <p className="mt-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#004ce5]">
+            &lt; Medical Entrance Exam · 2026 &gt;
+          </p>
+          <h1 className="mt-2 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-medium leading-[1.12] text-[#011845]">
+            NEET 2026 – National Eligibility cum Entrance Test
+          </h1>
+          <p className="mt-3 max-w-[680px] text-[15px] text-[#52525c]">
+            Complete guide for NEET 2026 — India&apos;s largest medical entrance exam
+            for MBBS, BDS, BAMS, BHMS, and allied healthcare courses.
+          </p>
+        </Container>
+      </section>
 
-      {/* Key Information Section */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "20px", marginBottom: "30px" }}>
-        <div style={{ background: "#eff6ff", padding: "20px", borderRadius: "12px" }}>
-          <h3 style={{ color: "#1e3a8a" }}>📅 Exam Date</h3>
-          <p style={{ fontSize: "24px", fontWeight: "bold", margin: "10px 0" }}>May 2026</p>
-          <p>First Sunday of May (tentative)</p>
-        </div>
-        <div style={{ background: "#dcfce7", padding: "20px", borderRadius: "12px" }}>
-          <h3 style={{ color: "#1e3a8a" }}>📝 Application Period</h3>
-          <p style={{ fontSize: "24px", fontWeight: "bold", margin: "10px 0" }}>February – March 2026</p>
-          <p>Online registration opens in February</p>
-        </div>
-        <div style={{ background: "#fef3c7", padding: "20px", borderRadius: "12px" }}>
-          <h3 style={{ color: "#1e3a8a" }}>🎯 Mode of Exam</h3>
-          <p style={{ fontSize: "24px", fontWeight: "bold", margin: "10px 0" }}>Pen & Paper (Offline)</p>
-          <p>Single session – 3 hours 20 minutes</p>
-        </div>
-        <div style={{ background: "#fce7f3", padding: "20px", borderRadius: "12px" }}>
-          <h3 style={{ color: "#1e3a8a" }}>💰 Total Seats</h3>
-          <p style={{ fontSize: "24px", fontWeight: "bold", margin: "10px 0" }}>1,00,000+</p>
-          <p>MBBS + BDS + AYUSH + Nursing seats</p>
-        </div>
-      </div>
-
-      {/* Exam Pattern */}
-      <div style={{ background: "white", padding: "25px", borderRadius: "16px", marginBottom: "30px", boxShadow: "0 2px 10px rgba(0,0,0,0.05)" }}>
-        <h2 style={{ color: "#1e3a8a", marginBottom: "15px" }}>📋 NEET 2026 Exam Pattern</h2>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <tbody>
-            <tr style={{ borderBottom: "1px solid #e2e8f0" }}><td style={{ padding: "10px", fontWeight: "bold" }}>Subjects</td><td>Physics (45), Chemistry (45), Biology (90)</td></tr>
-            <tr style={{ borderBottom: "1px solid #e2e8f0" }}><td style={{ padding: "10px", fontWeight: "bold" }}>Total Questions</td><td>180 Questions</td></tr>
-            <tr style={{ borderBottom: "1px solid #e2e8f0" }}><td style={{ padding: "10px", fontWeight: "bold" }}>Total Marks</td><td>720 Marks</td></tr>
-            <tr style={{ borderBottom: "1px solid #e2e8f0" }}><td style={{ padding: "10px", fontWeight: "bold" }}>Marking Scheme</td><td>+4 for correct, -1 for incorrect</td></tr>
-            <tr><td style={{ padding: "10px", fontWeight: "bold" }}>Duration</td><td>3 hours 20 minutes</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      {/* Syllabus */}
-      <div style={{ background: "#eff6ff", padding: "25px", borderRadius: "16px", marginBottom: "30px" }}>
-        <h2 style={{ color: "#1e3a8a", marginBottom: "15px" }}>📖 NEET 2026 Syllabus (Class 11 & 12)</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "20px" }}>
-          <div><strong>Physics:</strong> Mechanics, Thermodynamics, Optics, Electricity & Magnetism, Modern Physics</div>
-          <div><strong>Chemistry:</strong> Physical, Organic, Inorganic – Periodic Table, Chemical Bonding, Hydrocarbons</div>
-          <div><strong>Biology:</strong> Botany (Plant Kingdom, Genetics, Ecology) + Zoology (Human Physiology, Reproduction)</div>
-        </div>
-      </div>
-
-      {/* Eligibility */}
-      <div style={{ background: "#dcfce7", padding: "25px", borderRadius: "16px", marginBottom: "30px" }}>
-        <h2 style={{ color: "#1e3a8a", marginBottom: "15px" }}>✅ NEET 2026 Eligibility Criteria</h2>
-        <ul style={{ marginLeft: "20px", lineHeight: "1.8" }}>
-          <li>Indian citizens, NRIs, OCIs, PIOs, Foreign Nationals can apply</li>
-          <li>Minimum age: 17 years as on December 31, 2026</li>
-          <li>Maximum age: No upper age limit (as per latest NMC guidelines)</li>
-          <li>Qualification: 10+2 with Physics, Chemistry, Biology/Biotechnology</li>
-          <li>Minimum marks: 50% for General, 40% for SC/ST/OBC, 45% for PwD</li>
-        </ul>
-      </div>
-
-      {/* Top Colleges */}
-      <div style={{ background: "#fef3c7", padding: "25px", borderRadius: "16px", marginBottom: "30px" }}>
-        <h2 style={{ color: "#1e3a8a", marginBottom: "15px" }}>🏛️ Top Medical Colleges in India (Based on NEET)</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "15px" }}>
-          <div><strong>AIIMS Delhi</strong> – Cutoff: 99.99+ percentile</div>
-          <div><strong>CMC Vellore</strong> – Cutoff: 99.9+ percentile</div>
-          <div><strong>JIPMER Puducherry</strong> – Cutoff: 99.8+ percentile</div>
-          <div><strong>Maulana Azad Medical College</strong> – Cutoff: 99.8+ percentile</div>
-          <div><strong>KGMU Lucknow</strong> – Cutoff: 99.7+ percentile</div>
-          <div><strong>Grant Medical College Mumbai</strong> – Cutoff: 99.6+ percentile</div>
-          <div><strong>Army College of Medical Sciences</strong> – Cutoff: 99.5+ percentile</div>
-          <div><strong>Government Medical College Chandigarh</strong> – Cutoff: 99.4+ percentile</div>
-        </div>
-      </div>
-
-      {/* Query Form */}
-      <div style={{ background: "white", padding: "30px", borderRadius: "16px", boxShadow: "0 2px 10px rgba(0,0,0,0.1)" }}>
-        <h2 style={{ color: "#1e3a8a", marginBottom: "15px" }}>❓ Have Questions About NEET 2026?</h2>
-        <p style={{ color: "#4b5563", marginBottom: "20px" }}>Fill the form below. Our expert counselors will guide you.</p>
-        
-        {submitted ? (
-          <div style={{ background: "#dcfce7", padding: "20px", borderRadius: "12px", textAlign: "center" }}>
-            <p style={{ color: "#166534", fontWeight: "bold" }}>✅ Thank you! Our counselor will contact you within 24 hours.</p>
+      <section className="py-12 sm:py-16">
+        <Container className="space-y-8">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: "Exam Date", val: "May 2026", sub: "First Sunday of May (tentative)" },
+              { label: "Application Period", val: "Feb – Mar 2026", sub: "Online registration opens Feb" },
+              { label: "Mode of Exam", val: "Pen & Paper", sub: "Offline · 3 hrs 20 min" },
+              { label: "Total Seats", val: "1,00,000+", sub: "MBBS + BDS + AYUSH + Nursing" },
+            ].map((item) => (
+              <Card key={item.label} tone="subtle">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#004ce5]">{item.label}</p>
+                <p className="mt-2 font-[var(--font-display)] text-[22px] font-semibold text-[#011845]">{item.val}</p>
+                <p className="mt-1 text-[13px] text-[#52525c]">{item.sub}</p>
+              </Card>
+            ))}
           </div>
-        ) : (
-          <form onSubmit={handleSubmit}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "15px", marginBottom: "15px" }}>
-              <input type="text" name="name" placeholder="Your Name *" required value={formData.name} onChange={handleChange} style={{ padding: "12px", border: "1px solid #ccc", borderRadius: "8px" }} />
-              <input type="tel" name="phone" placeholder="Mobile Number *" required value={formData.phone} onChange={handleChange} style={{ padding: "12px", border: "1px solid #ccc", borderRadius: "8px" }} />
-              <input type="email" name="email" placeholder="Email Address" value={formData.email} onChange={handleChange} style={{ padding: "12px", border: "1px solid #ccc", borderRadius: "8px" }} />
+
+          <Card>
+            <h2 className="font-[var(--font-display)] text-[22px] font-semibold text-[#011845]">NEET 2026 Exam Pattern</h2>
+            <div className="mt-4 overflow-x-auto border border-[#e4e4e4]">
+              <table className="w-full border-collapse text-left text-[14px]">
+                <tbody className="divide-y divide-[#e4e4e4]">
+                  <tr><th className="w-48 bg-[#fafaf9] p-3.5 font-semibold text-[#011845]">Subjects</th><td className="p-3.5">Physics (45), Chemistry (45), Biology (90)</td></tr>
+                  <tr><th className="bg-[#fafaf9] p-3.5 font-semibold text-[#011845]">Total Questions</th><td className="p-3.5">180 Questions</td></tr>
+                  <tr><th className="bg-[#fafaf9] p-3.5 font-semibold text-[#011845]">Total Marks</th><td className="p-3.5">720 Marks</td></tr>
+                  <tr><th className="bg-[#fafaf9] p-3.5 font-semibold text-[#011845]">Marking Scheme</th><td className="p-3.5">+4 for correct, -1 for incorrect</td></tr>
+                  <tr><th className="bg-[#fafaf9] p-3.5 font-semibold text-[#011845]">Duration</th><td className="p-3.5">3 hours 20 minutes</td></tr>
+                </tbody>
+              </table>
             </div>
-            <textarea name="query" placeholder="Your Question about NEET 2026..." rows="3" value={formData.query} onChange={handleChange} style={{ width: "100%", padding: "12px", border: "1px solid #ccc", borderRadius: "8px", marginBottom: "15px" }} />
-            <button type="submit" disabled={loading} style={{ padding: "12px 24px", background: loading ? "#94a3b8" : "#3b82f6", color: "white", border: "none", borderRadius: "8px", cursor: "pointer", fontWeight: "bold" }}>{loading ? "Submitting..." : "Submit Query →"}</button>
-          </form>
-        )}
-      </div>
+          </Card>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card tone="ice">
+              <h2 className="font-[var(--font-display)] text-[22px] font-semibold text-[#011845]">Syllabus (Class 11 &amp; 12)</h2>
+              <ul className="mt-4 space-y-3 text-[14px] text-[#121212]">
+                <li><strong>Physics:</strong> Mechanics, Thermodynamics, Optics, Electricity &amp; Magnetism, Modern Physics</li>
+                <li><strong>Chemistry:</strong> Physical, Organic, Inorganic – Periodic Table, Chemical Bonding, Hydrocarbons</li>
+                <li><strong>Biology:</strong> Botany (Plant Kingdom, Genetics, Ecology) + Zoology (Human Physiology, Reproduction)</li>
+              </ul>
+            </Card>
+            <Card tone="subtle">
+              <h2 className="font-[var(--font-display)] text-[22px] font-semibold text-[#011845]">Eligibility Criteria</h2>
+              <ul className="mt-4 space-y-2 text-[14px] text-[#3a3f4a]">
+                {[
+                  "Indian citizens, NRIs, OCIs, PIOs, Foreign Nationals can apply",
+                  "Minimum age: 17 years as on December 31, 2026",
+                  "No upper age limit (per latest NMC guidelines)",
+                  "10+2 with Physics, Chemistry, Biology/Biotechnology",
+                  "Minimum marks: 50% General, 40% SC/ST/OBC, 45% PwD",
+                ].map((pt) => (
+                  <li key={pt} className="flex items-start gap-2.5">
+                    <CheckCircleIcon size={16} className="mt-0.5 shrink-0 text-[#004ce5]" />
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </div>
+
+          <Card>
+            <h2 className="font-[var(--font-display)] text-[22px] font-semibold text-[#011845]">Top Medical Colleges in India</h2>
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 text-[14px]">
+              {[
+                ["AIIMS Delhi", "99.99+ percentile"],
+                ["CMC Vellore", "99.9+ percentile"],
+                ["JIPMER Puducherry", "99.8+ percentile"],
+                ["Maulana Azad Medical College", "99.8+ percentile"],
+                ["KGMU Lucknow", "99.7+ percentile"],
+                ["Grant Medical College Mumbai", "99.6+ percentile"],
+                ["Army College of Medical Sciences", "99.5+ percentile"],
+                ["GMC Chandigarh", "99.4+ percentile"],
+              ].map(([name, cut]) => (
+                <div key={name} className="border border-[#e4e4e4] bg-[#fafaf9] p-3.5">
+                  <p className="font-semibold text-[#011845]">{name}</p>
+                  <p className="mt-1 text-[12px] text-[#004ce5] font-medium">Cutoff: {cut}</p>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Card className="border-t-4 border-t-[#004ce5]">
+            <h2 className="font-[var(--font-display)] text-[22px] font-semibold text-[#011845]">Have Questions About NEET 2026?</h2>
+            <p className="mt-1 mb-5 text-[14px] text-[#52525c]">Fill the form below and our expert counselors will guide you.</p>
+            {submitted ? (
+              <div className="border border-[#bbf7d0] bg-[#dcfce7] p-5 text-center text-[#006624] font-semibold">
+                Thank you! Our counselor will contact you within 24 hours.
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <Input type="text" name="name" placeholder="Your Name *" required value={formData.name} onChange={handleChange} />
+                  <Input type="tel" name="phone" placeholder="Mobile Number *" required value={formData.phone} onChange={handleChange} />
+                  <Input type="email" name="email" placeholder="Email Address" value={formData.email} onChange={handleChange} />
+                </div>
+                <Textarea name="query" placeholder="Your Question about NEET 2026..." rows={3} value={formData.query} onChange={handleChange} />
+                <Button type="submit" disabled={loading} variant="primary" size="lg">
+                  {loading ? "Submitting..." : "Submit Query"}
+                  {!loading && <ArrowRightIcon size={15} />}
+                </Button>
+              </form>
+            )}
+          </Card>
+        </Container>
+      </section>
     </div>
   );
 }

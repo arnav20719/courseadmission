@@ -1,36 +1,33 @@
 "use client";
 
 import { useState } from "react";
+import { Container, Button, Modal } from "../components/ui";
 
 export default function TestPopup() {
   const [showPopup, setShowPopup] = useState(false);
 
   return (
-    <div style={{ padding: "40px", textAlign: "center" }}>
-      <button onClick={() => setShowPopup(true)} style={{ padding: "10px 20px", background: "blue", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>
+    <Container size="narrow" className="py-20 text-center">
+      <h1 className="font-[var(--font-display)] text-[28px] font-semibold text-[#011845]">
+        Popup Verification
+      </h1>
+      <p className="mt-2 text-[14px] text-[#52525c]">
+        Use this utility page to verify accessible modal rendering.
+      </p>
+      <Button onClick={() => setShowPopup(true)} variant="primary" className="mt-6">
         Click to Test Popup
-      </button>
+      </Button>
 
-      {showPopup && (
-        <div style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: "rgba(0,0,0,0.8)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          zIndex: 9999,
-        }}>
-          <div style={{ background: "white", padding: "40px", borderRadius: "24px", maxWidth: "400px", textAlign: "center" }}>
-            <h2>Popup is Working!</h2>
-            <p>If you see this, popup functionality works.</p>
-            <button onClick={() => setShowPopup(false)} style={{ padding: "10px 20px", background: "red", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>Close</button>
-          </div>
-        </div>
-      )}
-    </div>
+      <Modal
+        isOpen={showPopup}
+        onClose={() => setShowPopup(false)}
+        title="Popup is Working!"
+        subtitle="If you see this, modal functionality works."
+      >
+        <Button onClick={() => setShowPopup(false)} variant="danger" fullWidth>
+          Close
+        </Button>
+      </Modal>
+    </Container>
   );
 }
