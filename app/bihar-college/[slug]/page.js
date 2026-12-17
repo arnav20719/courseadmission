@@ -30,9 +30,12 @@ export default function BiharCollegeDetailPage() {
   useEffect(() => {
     if (slug) {
       fetch(`/api/bihar-college/${slug}`)
-        .then((res) => res.json())
+        .then(async (res) => {
+          if (!res.ok) return null;
+          return res.json();
+        })
         .then((data) => {
-          setCollege(data);
+          setCollege(data && !data.error ? data : null);
           setLoading(false);
         })
         .catch((err) => {
@@ -68,18 +71,18 @@ export default function BiharCollegeDetailPage() {
   const isGov = (college.college_type || college.InstituteType || "").includes("Government");
 
   return (
-    <div className="bg-white">
-      <section className="hero-perspective-bg border-b border-[#e4e4e4] py-10 sm:py-14">
+    <div className="bg-[#faf7f2]">
+      <section className="editorial-hero-bg border-b border-[#e3ddd1] py-10 sm:py-14">
         <Container>
           <Link
             href="/bihar-credit-card"
-            className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#004ce5] hover:text-[#003bb3]"
+            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0f5c56] hover:underline"
           >
             <ChevronLeftIcon size={15} />
             Back to Bihar Credit Card Colleges
           </Link>
 
-          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(1.75rem,3.4vw,2.75rem)] font-medium leading-[1.15] text-[#011845]">
+          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold leading-[1.15] text-[#162120]">
             {college.CollegeName}
           </h1>
 
@@ -111,7 +114,7 @@ export default function BiharCollegeDetailPage() {
           <div
             role="tablist"
             aria-label="College sections"
-            className="mb-6 flex flex-wrap border-b border-[#e4e4e4]"
+            className="mb-6 flex flex-wrap gap-2 border-b border-[#e3ddd1] pb-3"
           >
             {TABS.map((tab) => {
               const active = activeTab === tab.id;
@@ -122,10 +125,10 @@ export default function BiharCollegeDetailPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative min-h-[48px] px-6 text-[13px] font-semibold uppercase tracking-[0.08em] cursor-pointer transition-colors ${
+                  className={`min-h-[42px] rounded-full border px-5 text-[13.5px] font-medium cursor-pointer transition-colors ${
                     active
-                      ? "bg-[#011845] text-white"
-                      : "text-[#52525c] hover:text-[#004ce5] hover:bg-[#fafaf9]"
+                      ? "border-[#0f5c56] bg-[#0f5c56] text-white"
+                      : "border-[#cbc3b3] bg-white text-[#4b5856] hover:border-[#0f5c56] hover:text-[#162120]"
                   }`}
                 >
                   {tab.label}
@@ -308,20 +311,20 @@ export default function BiharCollegeDetailPage() {
                   </table>
                 </div>
 
-                <div className="border border-[#c8daff] bg-[#e9f1ff] p-6 text-center">
-                  <h3 className="font-[var(--font-display)] text-[20px] font-semibold text-[#011845]">
-                    Need Help?
+                <div className="rounded-xl border border-[#b7ddd6] bg-[#e4f2ef] p-6 text-center">
+                  <h3 className="font-[var(--font-display)] text-[20px] font-semibold text-[#082e2b]">
+                    Need Guidance?
                   </h3>
-                  <p className="mt-2 inline-flex items-center gap-2 text-[14px] text-[#011845]">
-                    <PhoneIcon size={14} className="text-[#004ce5]" />
-                    Bihar Credit Card Helpline: <strong>1800-123-4567</strong>
+                  <p className="mt-2 inline-flex items-center gap-2 text-[14px] text-[#082e2b]">
+                    <PhoneIcon size={14} className="text-[#0f5c56]" />
+                    Admissions Desk: <strong>+91-8809976942</strong>
                   </p>
-                  <p className="mt-1 text-[14px] text-[#011845]">
-                    Email: <strong>support@biharcreditcard.in</strong>
+                  <p className="mt-1 text-[14px] text-[#4b5856]">
+                    Email: <strong>rgarnaveducons@gmail.com</strong>
                   </p>
                   <div className="mt-4">
                     <Button href="/bihar-credit-card" variant="primary" size="md">
-                      Apply for Bihar Credit Card
+                      Browse All BSCC Colleges
                     </Button>
                   </div>
                 </div>

@@ -1,201 +1,196 @@
 import Link from "next/link";
+import { SITE, STREAMS } from "@/lib/site";
 import { BrandMark, PhoneIcon, MailIcon, MapPinIcon } from "./ui/Icons";
 
-const COLUMNS = [
-  {
-    title: "Explore Streams",
-    links: [
-      { label: "Engineering (B.Tech / BE)", href: "/engineering" },
-      { label: "Medical (MBBS / BDS)", href: "/medical" },
-      { label: "Other Popular Courses", href: "/other-courses" },
-      { label: "Browse All Colleges", href: "/colleges" },
-      { label: "Compare Colleges", href: "/compare" },
-      { label: "Free Career Counselling", href: "/counselling" },
-    ],
-  },
-  {
-    title: "Resources",
-    links: [
-      { label: "Careers After 12th", href: "/careers-after-12th" },
-      { label: "Courses After 12th", href: "/courses-after-12th" },
-      { label: "Ask a Question", href: "/ask-question" },
-      { label: "Write a College Review", href: "/write-review" },
-    ],
-  },
-  {
-    title: "Important Updates",
-    links: [
-      { label: "All Entrance Exams 2026", href: "/exams" },
-      { label: "NEET 2026", href: "/neet-2026" },
-      { label: "JEE Main 2026", href: "/jee-main-2026" },
-      { label: "CAT 2026", href: "/cat-2026" },
-      { label: "BITSAT 2026", href: "/bitsat-2026" },
-    ],
-  },
-  {
-    title: "Bihar Credit Card",
-    links: [
-      { label: "Scheme Details", href: "/bihar-credit-card" },
-      { label: "Eligibility Criteria", href: "/bihar-credit-card" },
-      { label: "Documents Required", href: "/bihar-credit-card" },
-      { label: "Eligible Colleges", href: "/bihar-credit-card-eligible" },
-    ],
-  },
-  {
-    title: "About & Legal",
-    links: [
-      { label: "About Us", href: "/about-us" },
-      { label: "Contact Us", href: "/contact-us" },
-      { label: "Privacy Policy", href: "/privacy-policy" },
-      { label: "Terms of Use", href: "/terms-of-use" },
-    ],
-  },
+const POPULAR_STATES = [
+  "Bihar",
+  "Uttar Pradesh",
+  "Maharashtra",
+  "Karnataka",
+  "Tamil Nadu",
+  "Delhi",
+  "Madhya Pradesh",
+  "West Bengal",
 ];
 
-const QUICK_GROUPS = [
-  {
-    title: "Popular Streams",
-    links: [
-      { label: "Engineering", href: "/colleges?stream=Engineering" },
-      { label: "Medical", href: "/colleges?stream=Medical" },
-      { label: "Management (MBA / BBA)", href: "/colleges?stream=Management" },
-      { label: "Computer Applications (BCA / MCA)", href: "/colleges?stream=Computer Applications" },
-      { label: "Commerce (B.Com)", href: "/colleges?stream=Commerce" },
-      { label: "Law (LL.B)", href: "/colleges?stream=Law" },
-      { label: "Pharmacy (B.Pharm)", href: "/colleges?stream=Pharmacy" },
-      { label: "Agriculture (B.Sc)", href: "/colleges?stream=Agriculture" },
-    ],
-  },
-  {
-    title: "2026 Entrance Exam Guides",
-    links: [
-      { label: "JEE Main 2026", href: "/jee-main-2026" },
-      { label: "NEET UG 2026", href: "/neet-2026" },
-      { label: "CAT 2026", href: "/cat-2026" },
-      { label: "BITSAT 2026", href: "/bitsat-2026" },
-      { label: "All Entrance Exams", href: "/exams" },
-    ],
-  },
+const EXAM_LINKS = [
+  { label: "All Entrance Exams", href: "/exams" },
+  { label: "JEE Main 2026", href: "/jee-main-2026" },
+  { label: "NEET UG 2026", href: "/neet-2026" },
+  { label: "CAT 2026", href: "/cat-2026" },
+  { label: "BITSAT 2026", href: "/bitsat-2026" },
+];
+
+const GUIDE_LINKS = [
+  { label: "AI Help Center", href: "/help-center" },
+  { label: "Bihar Student Credit Card", href: "/bihar-credit-card" },
+  { label: "BSCC Eligible Colleges", href: "/bihar-credit-card-eligible" },
+  { label: "Courses After 12th", href: "/courses-after-12th" },
+  { label: "Careers After 12th", href: "/careers-after-12th" },
+  { label: "Free Counselling", href: "/counselling" },
+  { label: "Compare Colleges", href: "/compare" },
+];
+
+const COMPANY_LINKS = [
+  { label: "About Us", href: "/about-us" },
+  { label: "Contact Us", href: "/contact-us" },
+  { label: "Ask a Question", href: "/ask-question" },
+  { label: "Write a Review", href: "/write-review" },
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms of Use", href: "/terms-of-use" },
 ];
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-[#e4e4e4] bg-[#fafafa] text-[#121212] pb-[64px]">
-      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8 pt-14 pb-10">
-        {/* Top Multi-Column Directory */}
+    <footer className="w-full border-t border-[#e3ddd1] bg-[#f3ede2] text-[#162120]">
+      <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8 pt-14 pb-10">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Brand Column */}
-          <div className="lg:col-span-3 space-y-5">
+          {/* Brand & Contact */}
+          <div className="lg:col-span-4 space-y-5">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <BrandMark className="h-8 w-8" />
+              <BrandMark className="h-9 w-9" />
               <div className="leading-none">
-                <span className="block font-[var(--font-display)] text-[18px] font-bold tracking-[-0.03em] text-[#011845]">
-                  CourseAdmission
+                <span className="block font-[var(--font-display)] text-[19px] font-semibold tracking-[-0.02em] text-[#162120]">
+                  {SITE.name}
                 </span>
-                <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.12em] text-[#616161]">
-                  RG Arnav Edu Consultancy
+                <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.11em] text-[#62706e]">
+                  {SITE.tagline}
                 </span>
               </div>
             </Link>
 
-            <div className="space-y-2 text-[12px] leading-[1.6] text-[#52525c]">
+            <p className="max-w-[320px] text-[13.5px] leading-[1.6] text-[#4b5856]">
+              Helping Class 12 students and parents compare Indian colleges,
+              check Bihar Student Credit Card eligibility, and plan admissions
+              clearly.
+            </p>
+
+            <div className="space-y-2.5 text-[13px] text-[#4b5856]">
               <p className="flex items-start gap-2">
-                <MapPinIcon size={14} className="mt-1 shrink-0 text-[#004ce5]" />
+                <MapPinIcon size={15} className="mt-0.5 shrink-0 text-[#0f5c56]" />
                 <span>Begusarai, Bihar – 851117, India</span>
               </p>
               <p className="flex items-center gap-2">
-                <PhoneIcon size={14} className="shrink-0 text-[#004ce5]" />
-                <a href="tel:+918809976942" className="hover:text-[#004ce5] transition-colors">
-                  +91-8809976942
+                <PhoneIcon size={15} className="shrink-0 text-[#0f5c56]" />
+                <a href={SITE.phoneHref} className="font-medium hover:text-[#0f5c56] transition-colors">
+                  {SITE.phone}
                 </a>
               </p>
               <p className="flex items-center gap-2">
-                <MailIcon size={14} className="shrink-0 text-[#004ce5]" />
+                <MailIcon size={15} className="shrink-0 text-[#0f5c56]" />
                 <a
-                  href="mailto:rgarnaveducons@gmail.com"
-                  className="hover:text-[#004ce5] transition-colors break-all"
+                  href={`mailto:${SITE.email}`}
+                  className="hover:text-[#0f5c56] transition-colors break-all"
                 >
-                  rgarnaveducons@gmail.com
+                  {SITE.email}
                 </a>
               </p>
             </div>
-
-            <a
-              href="https://wa.me/918809976942?text=Hello%2C%20I%20need%20help%20with%20college%20admission"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center justify-center border border-[#011a53] bg-white px-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#011a53] transition-colors hover:bg-[#011a53] hover:text-white"
-            >
-              WhatsApp: 8809976942
-            </a>
           </div>
 
-          {/* Link Columns */}
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-9 lg:grid-cols-5">
-            {COLUMNS.map((col) => (
-              <div key={col.title}>
-                <h3 className="mb-4 text-[14px] font-semibold text-[#004ce5]">
-                  {col.title}
-                </h3>
-                <ul className="space-y-2.5">
-                  {col.links.map((link) => (
-                    <li key={`${col.title}-${link.label}`}>
-                      <Link
-                        href={link.href}
-                        className="text-[12px] leading-[1.5] text-[#121212] hover:text-[#004ce5] transition-colors"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Categorized Quick Directory Rows (mirrors scaler.com footer bottom index) */}
-        <div className="mt-12 space-y-5 border-t border-[#e4e4e4] pt-8">
-          {QUICK_GROUPS.map((group) => (
-            <div key={group.title}>
-              <h4 className="mb-2 text-[13px] font-semibold text-[#004ce5]">
-                {group.title}
-              </h4>
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[12px] text-[#52525c]">
-                {group.links.map((link, idx) => (
-                  <span key={link.label} className="inline-flex items-center gap-2.5">
+          {/* Directory Columns */}
+          <div className="lg:col-span-8 grid grid-cols-2 gap-8 sm:grid-cols-3 md:grid-cols-5">
+            <div>
+              <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.07em] text-[#162120]">
+                By Stream
+              </h3>
+              <ul className="space-y-2">
+                {STREAMS.map((st) => (
+                  <li key={st.key}>
                     <Link
-                      href={link.href}
-                      className="text-[#121212] hover:text-[#004ce5] transition-colors"
+                      href={`/colleges?stream=${encodeURIComponent(st.name)}`}
+                      className="text-[13px] text-[#4b5856] hover:text-[#0f5c56] transition-colors"
                     >
-                      {link.label}
+                      {st.name}
                     </Link>
-                    {idx < group.links.length - 1 && (
-                      <span aria-hidden="true" className="text-[#d1d5dc]">
-                        |
-                      </span>
-                    )}
-                  </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
-          ))}
+
+            <div>
+              <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.07em] text-[#162120]">
+                By State
+              </h3>
+              <ul className="space-y-2">
+                {POPULAR_STATES.map((stateName) => (
+                  <li key={stateName}>
+                    <Link
+                      href={`/colleges?state=${encodeURIComponent(stateName)}`}
+                      className="text-[13px] text-[#4b5856] hover:text-[#0f5c56] transition-colors"
+                    >
+                      {stateName}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.07em] text-[#162120]">
+                Exams 2026
+              </h3>
+              <ul className="space-y-2">
+                {EXAM_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-[13px] text-[#4b5856] hover:text-[#0f5c56] transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.07em] text-[#162120]">
+                Guides &amp; BSCC
+              </h3>
+              <ul className="space-y-2">
+                {GUIDE_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-[13px] text-[#4b5856] hover:text-[#0f5c56] transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.07em] text-[#162120]">
+                Company
+              </h3>
+              <ul className="space-y-2">
+                {COMPANY_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-[13px] text-[#4b5856] hover:text-[#0f5c56] transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
 
-        {/* Architectural Watermark */}
-        <div className="mt-12 overflow-hidden pt-4 text-center" aria-hidden="true">
-          <p className="footer-watermark text-[clamp(2.4rem,9.2vw,8rem)] tracking-[-0.04em] whitespace-nowrap">
-            #GuideYourFuture
-          </p>
-        </div>
-
-        {/* Legal Strip */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#e4e4e4] pt-6 text-center text-[12px] text-[#616161] sm:flex-row sm:text-left">
+        <div className="mt-10 flex flex-col gap-3 border-t border-[#e3ddd1] pt-6 text-[12.5px] text-[#62706e] sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © 2026 CourseAdmission — RG ARNAV EDU CONSULTANCY. All rights reserved.
+            © {new Date().getFullYear()} {SITE.name} ({SITE.tagline}). All rights reserved.
           </p>
           <p>
-            Helping students find the right college since 2024 · Trusted by 1,000+ students
+            Mon – Sat, 10:00 AM – 7:00 PM IST ·{" "}
+            <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer" className="font-medium text-[#0f5c56] hover:underline">
+              WhatsApp Helpdesk
+            </a>
           </p>
         </div>
       </div>

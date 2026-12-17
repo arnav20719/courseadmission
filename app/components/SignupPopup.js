@@ -189,7 +189,7 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
         {[1, 2, 3].map((n) => (
           <div
             key={n}
-            className={`h-1 transition-colors ${n <= step ? "bg-[#004ce5]" : "bg-[#e4e4e4]"}`}
+            className={`h-1 rounded-full transition-colors ${n <= step ? "bg-[#0f5c56]" : "bg-[#e3ddd1]"}`}
           />
         ))}
       </div>
@@ -248,7 +248,7 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
 
       {step === 2 && (
         <div className="space-y-4">
-          <p className="border border-[#c8daff] bg-[#e9f1ff] px-3.5 py-2.5 text-[13px] text-[#011845]">
+          <p className="rounded-lg border border-[#b7ddd6] bg-[#e4f2ef] px-3.5 py-2.5 text-[13px] text-[#082e2b]">
             OTP sent to <strong>{formData.phone}</strong>
             {sentOtp ? "" : ""}
           </p>

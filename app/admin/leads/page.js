@@ -23,21 +23,21 @@ export default function AdminLeadsPage() {
   }, []);
 
   return (
-    <div className="bg-white py-10 sm:py-14">
+    <div className="bg-[#faf7f2] py-10 sm:py-14">
       <Container>
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#e4e4e4] pb-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#e3ddd1] pb-6">
           <div>
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#004ce5] hover:underline"
+              className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0f5c56] hover:underline"
             >
               <ChevronLeftIcon size={14} /> Admin Console
             </Link>
-            <h1 className="mt-2 font-[var(--font-display)] text-[28px] font-semibold text-[#011845]">
+            <h1 className="mt-2 font-[var(--font-display)] text-[28px] font-semibold text-[#162120]">
               Student Signups
             </h1>
-            <p className="mt-1 text-[14px] text-[#52525c]">
-              Total: <strong className="text-[#011845]">{leads.length}</strong> students have signed up
+            <p className="mt-1 text-[14px] text-[#4b5856]">
+              Total: <strong className="text-[#162120]">{leads.length}</strong> students recorded
             </p>
           </div>
           <Button href="/admin" variant="secondary" size="sm">
@@ -48,31 +48,31 @@ export default function AdminLeadsPage() {
         {loading ? (
           <TableSkeleton rows={6} />
         ) : leads.length === 0 ? (
-          <div className="border border-[#e4e4e4] bg-[#fafaf9] p-12 text-center text-[#52525c]">
+          <div className="rounded-xl border border-[#e3ddd1] bg-white p-12 text-center text-[#4b5856]">
             No signups yet. Ask students to sign up!
           </div>
         ) : (
-          <div className="overflow-x-auto border border-[#e4e4e4]">
-            <table className="w-full min-w-[680px] border-collapse bg-white text-left text-[13px]">
+          <div className="overflow-x-auto rounded-xl border border-[#e3ddd1]">
+            <table className="w-full min-w-[680px] border-collapse bg-white text-left text-[13.5px]">
               <thead>
-                <tr className="bg-[#011845] text-white text-[11px] uppercase tracking-[0.06em]">
+                <tr className="bg-[#082e2b] text-white text-[11.5px] uppercase tracking-[0.06em]">
                   <th className="p-3.5">Name</th>
                   <th className="p-3.5">Phone</th>
                   <th className="p-3.5">Course/Stream</th>
-                  <th className="p-3.5">Email/Password</th>
-                  <th className="p-3.5">Signup Date</th>
+                  <th className="p-3.5">Details</th>
+                  <th className="p-3.5">Date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#e4e4e4]">
+              <tbody className="divide-y divide-[#e3ddd1]">
                 {leads.map((lead, idx) => (
-                  <tr key={idx} className="hover:bg-[#fafaf9]">
-                    <td className="p-3.5 font-semibold text-[#011845]">{lead.name}</td>
+                  <tr key={lead.id || idx} className="hover:bg-[#faf7f2]">
+                    <td className="p-3.5 font-semibold text-[#162120]">{lead.name}</td>
                     <td className="p-3.5 font-[var(--font-mono)] text-[12px]">{lead.phone}</td>
-                    <td className="p-3.5 text-[#52525c]">{lead.stream || "-"}</td>
-                    <td className="p-3.5 text-[12px] text-[#52525c]">
-                      {lead.message?.substring(0, 60)}...
+                    <td className="p-3.5 text-[#4b5856]">{lead.stream || "-"}</td>
+                    <td className="p-3.5 text-[12.5px] text-[#4b5856]">
+                      {lead.message ? `${lead.message.substring(0, 60)}...` : "—"}
                     </td>
-                    <td className="p-3.5 whitespace-nowrap text-[#616161]">
+                    <td className="p-3.5 whitespace-nowrap text-[#62706e]">
                       {new Date(lead.createdAt).toLocaleString()}
                     </td>
                   </tr>

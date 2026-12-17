@@ -10,6 +10,7 @@ async function importColleges() {
   const lines = csvContent.split("\n"); 
   const headers = lines[0].split(","); 
   let imported = 0; 
+  for (let i = 1; i < lines.length; i++) {
     const line = lines[i]; 
     if (!line.trim()) continue; 
     const values = line.split(","); 
@@ -36,4 +37,4 @@ async function importColleges() {
   } 
   console.log("Done! Imported: " + imported); 
 } 
-importColleges().finally(() =
+importColleges().finally(() => prisma.$disconnect());

@@ -21,7 +21,7 @@ export default function BiharCreditCardEligiblePage() {
   const [districts, setDistricts] = useState([]);
 
   useEffect(() => {
-    fetch("/api/colleges")
+    fetch("/api/colleges?state=Bihar&limit=2000")
       .then((res) => res.json())
       .then((data) => {
         const list = Array.isArray(data) ? data : data.colleges || [];
@@ -60,18 +60,18 @@ export default function BiharCreditCardEligiblePage() {
   };
 
   return (
-    <div className="bg-white">
-      <section className="hero-perspective-bg border-b border-[#e4e4e4] py-12 sm:py-16">
+    <div className="bg-[#faf7f2]">
+      <section className="editorial-hero-bg border-b border-[#e3ddd1] py-12 sm:py-16">
         <Container>
-          <Link href="/" className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#004ce5] hover:text-[#003bb3]">
+          <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0f5c56] hover:underline">
             <ChevronLeftIcon size={15} /> Back to Home
           </Link>
-          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(1.9rem,3.6vw,3rem)] font-medium leading-[1.12] text-[#011845]">
-            Bihar Student Credit Card — Eligible Colleges
+          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(1.9rem,3.6vw,3rem)] font-semibold leading-[1.12] text-[#162120]">
+            Bihar Student Credit Card — Eligible Colleges.
           </h1>
-          <p className="mt-2 text-[15px] text-[#52525c]">
-            Showing <strong className="text-[#011845]">{filteredColleges.length}</strong> colleges
-            eligible for education loan support up to ₹4 lakhs.
+          <p className="mt-2 text-[15px] text-[#4b5856]">
+            Showing <strong className="text-[#162120]">{filteredColleges.length}</strong> colleges
+            in Bihar eligible for education loan support up to ₹4 lakhs.
           </p>
         </Container>
       </section>
@@ -125,10 +125,10 @@ export default function BiharCreditCardEligiblePage() {
           {loading ? (
             <TableSkeleton rows={8} />
           ) : (
-            <div className="overflow-x-auto border border-[#e4e4e4]">
+            <div className="overflow-x-auto rounded-xl border border-[#e3ddd1]">
               <table className="w-full min-w-[640px] border-collapse bg-white text-left text-[14px]">
                 <thead>
-                  <tr className="bg-[#011845] text-white text-[12px] uppercase tracking-[0.06em]">
+                  <tr className="bg-[#082e2b] text-white text-[12px] uppercase tracking-[0.06em]">
                     <th className="p-3.5 w-14">#</th>
                     <th className="p-3.5">College Name</th>
                     <th className="p-3.5">District</th>
@@ -136,21 +136,21 @@ export default function BiharCreditCardEligiblePage() {
                     <th className="p-3.5">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#e4e4e4]">
+                <tbody className="divide-y divide-[#e3ddd1]">
                   {filteredColleges.map((college, idx) => (
-                    <tr key={college.id} className="hover:bg-[#fafaf9]">
-                      <td className="p-3.5 font-[var(--font-mono)] text-[12px] text-[#616161]">
+                    <tr key={college.id} className="hover:bg-[#faf7f2]">
+                      <td className="p-3.5 font-[var(--font-mono)] text-[12px] text-[#62706e]">
                         {idx + 1}
                       </td>
-                      <td className="p-3.5 font-semibold text-[#011845]">
+                      <td className="p-3.5 font-semibold text-[#162120]">
                         {college.name}
                       </td>
-                      <td className="p-3.5 text-[#52525c]">
+                      <td className="p-3.5 text-[#4b5856]">
                         {college.city || "N/A"}
                       </td>
                       <td className="p-3.5">
                         <Badge
-                          tone={college.type === "Government" ? "success" : "warning"}
+                          tone={college.type === "Government" ? "success" : "marigold"}
                         >
                           {college.type}
                         </Badge>
@@ -158,7 +158,7 @@ export default function BiharCreditCardEligiblePage() {
                       <td className="p-3.5">
                         <a
                           href={`/colleges/${college.slug}`}
-                          className="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#004ce5] hover:underline"
+                          className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#0f5c56] hover:underline"
                         >
                           View Details <ArrowRightIcon size={13} />
                         </a>

@@ -263,29 +263,28 @@ export default function ExamsPage() {
   const currentExams = EXAMS_DATA[selectedCategory] || [];
 
   return (
-    <div className="bg-white">
-      <section className="hero-perspective-bg border-b border-[#e4e4e4] py-12 sm:py-16">
+    <div className="bg-[#faf7f2]">
+      <section className="editorial-hero-bg border-b border-[#e3ddd1] py-12 sm:py-16">
         <Container>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#004ce5]">
-            &lt; Exam Calendar &amp; Guides &gt;
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0f5c56]">
+            Exam Calendar &amp; Guides
           </p>
-          <h1 className="mt-3 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-medium leading-[1.1] text-[#011845]">
-            Entrance Exams 2026
+          <h1 className="mt-3 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-semibold leading-[1.1] text-[#162120]">
+            Entrance exams 2026.
           </h1>
-          <p className="mt-2.5 max-w-[640px] text-[15px] text-[#52525c]">
+          <p className="mt-2.5 max-w-[640px] text-[15px] text-[#4b5856]">
             Dates, eligibility criteria, syllabus, marking pattern, and official
             links for major national and state entrance exams in India.
           </p>
         </Container>
       </section>
 
-      {/* Sharp Category Tab Strip */}
-      <div className="sticky top-[64px] z-20 border-b border-[#e4e4e4] bg-white/95 backdrop-blur-md">
+      <div className="sticky top-[64px] z-20 border-b border-[#e3ddd1] bg-white/95 backdrop-blur-md">
         <Container>
           <div
             role="tablist"
             aria-label="Exam categories"
-            className="flex gap-1 overflow-x-auto no-scrollbar py-2"
+            className="flex gap-2 overflow-x-auto no-scrollbar py-2.5"
           >
             {EXAM_CATEGORIES.map((cat) => {
               const active = selectedCategory === cat.id;
@@ -296,10 +295,10 @@ export default function ExamsPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`min-h-[44px] px-4 text-[12px] font-semibold uppercase tracking-[0.06em] whitespace-nowrap cursor-pointer border transition-colors ${
+                  className={`min-h-[40px] rounded-full px-4 text-[13px] font-medium whitespace-nowrap cursor-pointer border transition-colors ${
                     active
-                      ? "bg-[#011845] border-[#011845] text-white"
-                      : "bg-white border-transparent text-[#52525c] hover:bg-[#e9f1ff] hover:text-[#004ce5]"
+                      ? "bg-[#0f5c56] border-[#0f5c56] text-white"
+                      : "bg-white border-[#e3ddd1] text-[#4b5856] hover:border-[#0f5c56] hover:text-[#162120]"
                   }`}
                 >
                   {cat.name}
@@ -310,18 +309,17 @@ export default function ExamsPage() {
         </Container>
       </div>
 
-      {/* Exam Cards */}
       <section className="py-10 sm:py-14">
         <Container>
           <div className="space-y-6">
             {currentExams.map((exam) => (
-              <article key={exam.name} className="border border-[#e4e4e4] bg-white">
-                <div className="bg-[#011845] px-6 py-5 text-white flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <article key={exam.name} className="overflow-hidden rounded-xl border border-[#e3ddd1] bg-white">
+                <div className="bg-[#082e2b] px-6 py-5 text-white flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h2 className="font-[var(--font-display)] text-[22px] sm:text-[24px] font-semibold">
                       {exam.name}
                     </h2>
-                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[#7cc4ff]">
+                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[#fcd34d]">
                       {exam.dates.map((d) => (
                         <span key={d}>{d}</span>
                       ))}
@@ -331,7 +329,7 @@ export default function ExamsPage() {
                     href={exam.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 self-start sm:self-center border border-white/30 px-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-white hover:bg-white hover:text-[#011845] transition-colors"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 self-start sm:self-center rounded-lg border border-white/30 px-4 text-[12.5px] font-semibold text-white hover:bg-white hover:text-[#082e2b] transition-colors"
                   >
                     Official Site <ExternalLinkIcon size={13} />
                   </a>
@@ -347,10 +345,10 @@ export default function ExamsPage() {
                     { label: "Preparation Tips", value: exam.preparation },
                   ].map((field) => (
                     <div key={field.label}>
-                      <h3 className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#004ce5]">
+                      <h3 className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0f5c56]">
                         {field.label}
                       </h3>
-                      <p className="mt-1 text-[14px] leading-[1.55] text-[#121212]">
+                      <p className="mt-1 text-[14px] leading-[1.55] text-[#162120]">
                         {field.value}
                       </p>
                     </div>
@@ -360,21 +358,20 @@ export default function ExamsPage() {
             ))}
           </div>
 
-          {/* Preparation Tips */}
-          <div className="mt-14 border-t border-[#e4e4e4] pt-12">
-            <h2 className="font-[var(--font-display)] text-[24px] font-semibold text-[#011845]">
-              Exam Preparation Checklist
+          <div className="mt-14 border-t border-[#e3ddd1] pt-12">
+            <h2 className="font-[var(--font-display)] text-[24px] font-semibold text-[#162120]">
+              Exam preparation checklist.
             </h2>
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {PREP_TIPS.map((tip) => {
                 const Icon = tip.Icon;
                 return (
-                  <Card key={tip.title} tone="subtle">
-                    <Icon size={20} className="text-[#004ce5]" />
-                    <h3 className="mt-3 text-[16px] font-semibold text-[#011845]">
+                  <Card key={tip.title} tone="white">
+                    <Icon size={20} className="text-[#0f5c56]" />
+                    <h3 className="mt-3 text-[16px] font-semibold text-[#162120]">
                       {tip.title}
                     </h3>
-                    <p className="mt-1.5 text-[13px] text-[#52525c]">{tip.desc}</p>
+                    <p className="mt-1.5 text-[13.5px] text-[#4b5856]">{tip.desc}</p>
                   </Card>
                 );
               })}

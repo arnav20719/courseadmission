@@ -133,16 +133,16 @@ const TRACKS = [
 
 export default function CareersPage() {
   return (
-    <div className="bg-white">
-      <section className="hero-perspective-bg border-b border-[#e4e4e4] py-12 sm:py-16">
+    <div className="bg-[#faf7f2]">
+      <section className="editorial-hero-bg border-b border-[#e3ddd1] py-12 sm:py-16">
         <Container>
-          <Link href="/" className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#004ce5] hover:text-[#003bb3]">
+          <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0f5c56] hover:underline">
             <ChevronLeftIcon size={15} /> Back to Home
           </Link>
-          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-medium leading-[1.12] text-[#011845]">
-            Careers After 12th
+          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-semibold leading-[1.12] text-[#162120]">
+            Careers after 12th.
           </h1>
-          <p className="mt-2.5 max-w-[640px] text-[15px] text-[#52525c]">
+          <p className="mt-2.5 max-w-[640px] text-[15px] text-[#4b5856]">
             Compare duration, entrance exams, top institutes, salary bands, and
             typical job roles across PCM, PCB, Commerce, and Humanities.
           </p>
@@ -153,23 +153,23 @@ export default function CareersPage() {
         <Container className="space-y-8">
           {TRACKS.map((track) => (
             <Card key={track.num} tone={track.tone}>
-              <p className="font-[var(--font-mono)] text-[12px] font-semibold text-[#004ce5]">
+              <p className="font-[var(--font-mono)] text-[12px] font-semibold text-[#0f5c56]">
                 {track.num}
               </p>
-              <h2 className="mt-1 font-[var(--font-display)] text-[22px] sm:text-[24px] font-semibold text-[#011845]">
+              <h2 className="mt-1 font-[var(--font-display)] text-[22px] sm:text-[24px] font-semibold text-[#162120]">
                 {track.title}
               </h2>
               <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
                 {track.items.map((item) => (
-                  <div key={item.name} className="border border-[#e4e4e4] bg-white p-5 space-y-2 text-[13px]">
-                    <h3 className="font-[var(--font-display)] text-[18px] font-semibold text-[#011845]">
+                  <div key={item.name} className="rounded-lg border border-[#e3ddd1] bg-white p-5 space-y-2 text-[13.5px]">
+                    <h3 className="font-[var(--font-display)] text-[18px] font-semibold text-[#162120]">
                       {item.name}
                     </h3>
-                    <p><strong className="text-[#011845]">Duration:</strong> <span className="text-[#52525c]">{item.duration}</span></p>
-                    <p><strong className="text-[#011845]">Entrance Exams:</strong> <span className="text-[#52525c]">{item.exams}</span></p>
-                    <p><strong className="text-[#011845]">Top Colleges:</strong> <span className="text-[#52525c]">{item.colleges}</span></p>
-                    <p><strong className="text-[#004ce5]">Average Salary:</strong> <span className="font-semibold text-[#011845]">{item.salary}</span></p>
-                    <p><strong className="text-[#011845]">Job Roles:</strong> <span className="text-[#52525c]">{item.roles}</span></p>
+                    <p><strong className="text-[#162120]">Duration:</strong> <span className="text-[#4b5856]">{item.duration}</span></p>
+                    <p><strong className="text-[#162120]">Entrance Exams:</strong> <span className="text-[#4b5856]">{item.exams}</span></p>
+                    <p><strong className="text-[#162120]">Top Colleges:</strong> <span className="text-[#4b5856]">{item.colleges}</span></p>
+                    <p><strong className="text-[#0f5c56]">Average Salary:</strong> <span className="font-semibold text-[#162120]">{item.salary}</span></p>
+                    <p><strong className="text-[#162120]">Job Roles:</strong> <span className="text-[#4b5856]">{item.roles}</span></p>
                   </div>
                 ))}
               </div>

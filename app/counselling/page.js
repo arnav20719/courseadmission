@@ -1,431 +1,633 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { SITE, STREAMS } from "@/lib/site";
 import {
   Container,
+  Section,
   SectionHeading,
   Card,
-  Badge,
-  Accordion,
+  Chip,
   Button,
   Input,
   Select,
   Textarea,
   FieldLabel,
+  FieldError,
+  Accordion,
 } from "../components/ui";
 import {
+  CheckCircleIcon,
+  ArrowRightIcon,
+  ChevronLeftIcon,
+  PhoneIcon,
+  WhatsAppIcon,
   GraduationCapIcon,
   BookOpenIcon,
   BuildingIcon,
-  CheckCircleIcon,
   WalletIcon,
-  AwardIcon,
-  ArrowRightIcon,
 } from "../components/ui/Icons";
 
-const COUNSELLING_TYPES = [
+const PILLARS = [
   {
+    num: "01",
     Icon: GraduationCapIcon,
-    title: "Career Counselling",
-    desc: "Choose the right career path based on your interests, strengths, and market demand after 10th, 12th, and graduation.",
-    details: [
-      "Identify your strengths and interests",
-      "Explore Engineering, Medical, Management, Law, Design & Commerce",
-      "Understand job market trends and future opportunities",
-      "Get a personalized career roadmap",
-    ],
+    title: "Career & Stream Shortlisting",
+    desc: "Compare Engineering, Medical, Management, BCA, Commerce, Law, Pharmacy, and Agriculture tracks against your marks.",
   },
   {
-    Icon: BookOpenIcon,
-    title: "Course Selection",
-    desc: "Compare degrees objectively—curriculum, career prospects, and expected return on investment.",
-    details: [
-      "B.Tech vs B.E. vs B.Sc · MBA vs M.Tech vs M.Com",
-      "MBBS vs BDS vs BAMS",
-      "BCA vs B.Sc CS vs B.Tech CS",
-      "BBA vs B.Com vs BA Economics",
-    ],
-  },
-  {
+    num: "02",
     Icon: BuildingIcon,
-    title: "College Selection",
-    desc: "Find colleges matching your preferences, budget, location, and academic goals across India.",
-    details: [
-      "IITs, NITs, IIITs, BITS, VIT, SRM, LPU",
-      "AIIMS, CMC, Maulana Azad Medical College",
-      "IIMs, XLRI, SPJIMR, FMS, NMIMS",
-      "NLUs, NID, NIFT & IIT Design schools",
-    ],
+    title: "Honest College Selection",
+    desc: "Review government, aided, and private colleges across Indian states filtered by real tuition and ownership type.",
   },
   {
-    Icon: CheckCircleIcon,
-    title: "Admission Process",
-    desc: "Step-by-step guidance through applications, entrance exams, counseling rounds, and document verification.",
-    details: [
-      "JEE Main, JEE Advanced, BITSAT, VITEEE, SRMJEEE",
-      "NEET, AIIMS, JIPMER",
-      "CAT, XAT, MAT, CMAT, GMAT, SNAP",
-      "CLAT, AILET, NID DAT, UCEED",
-    ],
-  },
-  {
+    num: "03",
     Icon: WalletIcon,
-    title: "Scholarship Guidance",
-    desc: "Explore government and institutional financial aid options to fund your higher education.",
-    details: [
-      "Bihar Student Credit Card (up to ₹4 lakh loan support)",
-      "National Scholarship Portal (NSP)",
-      "Merit-cum-Means & PMSSS scholarships",
-      "College-specific merit scholarships",
-    ],
+    title: "Bihar Student Credit Card",
+    desc: "Check institution eligibility across 4,238 listed BSCC colleges and understand loan document checklists.",
   },
   {
-    Icon: AwardIcon,
-    title: "Exam Preparation",
-    desc: "Actionable study plans, mock test schedules, and time-management guidance for major entrances.",
-    details: [
-      "JEE: Physics, Chemistry, Mathematics",
-      "NEET: Physics, Chemistry, Biology",
-      "CAT: VARC, DILR, Quantitative Aptitude",
-      "CLAT & Design aptitude preparation",
-    ],
+    num: "04",
+    Icon: BookOpenIcon,
+    title: "Application & Exam Timelines",
+    desc: "Stay ahead of JEE Main, NEET UG, CAT, BITSAT, JoSAA, and state counselling deadlines.",
   },
 ];
 
-const EXPERTS = [
-  {
-    name: "Dr. Arnav Kumar",
-    role: "Career Counselor & Education Consultant",
-    experience: "15+ years",
-    initials: "AK",
-    bio: "PhD in Educational Psychology. Guided over 10,000+ students across Engineering, Medical, and Management streams.",
-    expertise: ["Career Planning", "Stream Selection", "Assessment"],
-    bg: "from-[#011845] to-[#004ce5]",
-  },
-  {
-    name: "Prof. Rajesh Singh",
-    role: "Senior Education Advisor",
-    experience: "20+ years",
-    initials: "RS",
-    bio: "Former admission committee member specializing in IITs, NITs, BITS, and top private engineering admissions.",
-    expertise: ["IIT/NIT Admissions", "JEE Prep", "College Selection"],
-    bg: "from-[#00236e] to-[#0b7a8c]",
-  },
-  {
-    name: "Ms. Priya Sharma",
-    role: "College Admission Expert",
-    experience: "12+ years",
-    initials: "PS",
-    bio: "MBA alumna specializing in management admissions, CAT strategy, and B-school selection for 5,000+ students.",
-    expertise: ["MBA Admissions", "CAT/GMAT Prep", "B-School Selection"],
-    bg: "from-[#011a53] to-[#148eff]",
-  },
+const BUDGET_RANGES = [
+  "Under ₹50,000 / year",
+  "₹50,000 – ₹1,00,000 / year",
+  "₹1,00,000 – ₹2,50,000 / year",
+  "₹2,50,000 – ₹5,00,000 / year",
+  "Above ₹5,00,000 / year",
+  "Need Bihar Credit Card / Loan guidance",
+];
+
+const POPULAR_STATES = [
+  "Bihar",
+  "Uttar Pradesh",
+  "Delhi NCR",
+  "Maharashtra",
+  "Karnataka",
+  "Tamil Nadu",
+  "Madhya Pradesh",
+  "West Bengal",
+  "Punjab",
+  "Rajasthan",
+  "Open to any state",
+];
+
+const EXAMS = [
+  "12th Board Merit Only",
+  "JEE Main",
+  "NEET UG",
+  "CUET UG",
+  "BITSAT",
+  "CAT / MAT / CMAT",
+  "CLAT",
+  "Other State Entrance",
 ];
 
 const FAQS = [
   {
-    q: "Is the counselling free?",
-    a: "Yes, our initial counselling session is completely free. We provide guidance on career options, course selection, and college choices at no cost.",
+    q: "Is counselling on CourseAdmission really free?",
+    a: "Yes. Initial phone and WhatsApp sessions for stream shortlisting, college comparison, and BSCC eligibility checks are 100% free.",
   },
   {
-    q: "How long does the counselling session take?",
-    a: "A typical counselling session lasts 30–45 minutes. We ensure all your queries are addressed thoroughly.",
+    q: "Can parents join the counselling call?",
+    a: "Yes. Most families prefer speaking together so fee budgets, hostel preferences, and loan paperwork are clear upfront.",
   },
   {
-    q: "Can I get counselling for my parents?",
-    a: "Absolutely! Parents are welcome to join the counselling session. We believe parental guidance is essential for career decisions.",
-  },
-  {
-    q: "Do you provide guidance for study abroad?",
-    a: "Yes, we have specialized counselors for study abroad programs in USA, UK, Canada, Australia, and Germany.",
+    q: "How fast will I get a callback?",
+    a: `Our team responds ${SITE.callbackPromise} during working hours (Mon–Sat, 10 AM – 7 PM IST). You can also call ${SITE.phone} directly.`,
   },
 ];
 
 export default function CounsellingPage() {
+  const [step, setStep] = useState(1);
+  const [showOptional, setShowOptional] = useState(false);
   const [formData, setFormData] = useState({
+    role: "Student",
     name: "",
     phone: "",
-    email: "",
-    course: "",
-    city: "",
-    preferredTime: "",
-    message: "",
+    stream: "",
+    state: "",
+    budget: "",
+    exam: "",
+    score: "",
+    cityPreference: "",
+    notes: "",
   });
-  const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState({ name: "", phone: "", form: "" });
   const [loading, setLoading] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const validateStep1 = () => {
+    const cleanName = formData.name.trim();
+    let nameErr = "";
+    let phoneErr = "";
+
+    if (!cleanName || cleanName.length < 3 || cleanName.length > 50 || !/^[a-zA-Z\s.'-]+$/.test(cleanName)) {
+      nameErr = "Enter a valid full name (3–50 letters).";
+    }
+    if (!/^\d{10}$/.test(formData.phone)) {
+      phoneErr = "Enter a valid 10-digit mobile number.";
+    }
+
+    if (nameErr || phoneErr) {
+      setErrors({ name: nameErr, phone: phoneErr, form: "" });
+      return false;
+    }
+    setErrors({ name: "", phone: "", form: "" });
+    return true;
+  };
+
+  const handleNextStep = (e) => {
+    e.preventDefault();
+    if (validateStep1()) {
+      setStep(2);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!validateStep1()) {
+      setStep(1);
+      return;
+    }
+
     setLoading(true);
-    setTimeout(() => {
-      setSubmitted(true);
+    setErrors((prev) => ({ ...prev, form: "" }));
+
+    const messageParts = [
+      `Applicant: ${formData.role}`,
+      formData.state ? `Preferred State: ${formData.state}` : null,
+      formData.budget ? `Budget: ${formData.budget}` : null,
+      formData.exam ? `Exam: ${formData.exam}` : null,
+      formData.score ? `Score/Marks: ${formData.score}` : null,
+      formData.cityPreference ? `City/Colleges: ${formData.cityPreference}` : null,
+      formData.notes ? `Notes: ${formData.notes}` : null,
+    ].filter(Boolean);
+
+    try {
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          phone: formData.phone,
+          stream: formData.stream || null,
+          message: messageParts.join(" | "),
+        }),
+      });
+
+      if (response.ok) {
+        setSubmitted(true);
+      } else {
+        const data = await response.json().catch(() => null);
+        setErrors((prev) => ({
+          ...prev,
+          form: data?.error || "Submission failed. Please try again.",
+        }));
+      }
+    } catch {
+      setErrors((prev) => ({
+        ...prev,
+        form: "Network error. Please check your connection and try again.",
+      }));
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
 
-  if (submitted) {
-    return (
-      <Container size="narrow" className="py-20 text-center">
-        <div className="border border-[#bbf7d0] bg-[#dcfce7] p-10">
-          <CheckCircleIcon size={44} className="mx-auto text-[#006624]" />
-          <h1 className="mt-4 font-[var(--font-display)] text-[28px] font-semibold text-[#011845]">
-            Request Submitted Successfully!
-          </h1>
-          <p className="mt-2 text-[15px] text-[#14532d]">
-            Our counselling team will contact you within 24 hours.
-          </p>
-          <Button href="/" variant="primary" className="mt-6">
-            Back to Home
-          </Button>
-        </div>
-      </Container>
-    );
-  }
-
   return (
-    <div className="bg-white">
-      <section className="subpage-hero-navy pt-14 pb-16 sm:pt-20 sm:pb-24 text-center text-white">
+    <div className="bg-[#faf7f2]">
+      {/* Header Band */}
+      <section className="teal-band-bg py-14 sm:py-18 text-white">
         <Container>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#7cc4ff]">
-            &lt; Free 1-on-1 Guidance &gt;
-          </p>
-          <h1 className="mx-auto mt-4 max-w-[780px] font-[var(--font-display)] text-[clamp(2.25rem,4.5vw,3.75rem)] font-medium leading-[1.08]">
-            Free Career Counselling
-          </h1>
-          <p className="mx-auto mt-4 max-w-[620px] text-[15px] sm:text-[17px] text-white/85">
-            Speak with experienced counselors about courses, cutoffs, budgets,
-            and Bihar Student Credit Card eligibility—at zero cost.
-          </p>
-          <div className="mt-8">
-            <Button href="#counselling-form" variant="light" size="lg">
-              Book Free Session
-              <ArrowRightIcon size={15} />
-            </Button>
+          <div className="max-w-[720px] space-y-4">
+            <span className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#fcd34d]">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#f59e0b]" aria-hidden="true" />
+              Free 1-on-1 Guidance
+            </span>
+            <h1 className="font-[var(--font-display)] text-[clamp(2.1rem,4vw,3.2rem)] font-semibold leading-[1.1]">
+              Free admission counselling for 2026.
+            </h1>
+            <p className="text-[15.5px] sm:text-[17px] leading-[1.6] text-white/85">
+              Share your stream, marks, and fee comfort in 2 quick steps. Our
+              counsellor will respond {SITE.callbackPromise} with a tailored
+              college shortlist.
+            </p>
           </div>
         </Container>
       </section>
 
-      {/* What We Offer */}
-      <section className="py-14 sm:py-20">
-        <Container>
-          <SectionHeading
-            eyebrow="What We Offer"
-            title="Six Pillars of Admission Support"
-            align="left"
-          />
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {COUNSELLING_TYPES.map((item) => {
-              const Icon = item.Icon;
-              return (
-                <Card key={item.title} className="flex flex-col">
-                  <span className="flex h-11 w-11 items-center justify-center bg-[#e9f1ff] text-[#004ce5]">
-                    <Icon size={20} />
-                  </span>
-                  <h3 className="mt-4 font-[var(--font-display)] text-[20px] font-semibold text-[#011845]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-[1.6] text-[#52525c]">
-                    {item.desc}
+      {/* Main 2-Step Brief Form + Talk Alternative */}
+      <Section tone="paper" id="counselling-form">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+          <div className="lg:col-span-8">
+            <Card className="border-t-4 border-t-[#0f5c56]" padding="p-6 sm:p-9">
+              {submitted ? (
+                <div className="py-6 text-center space-y-4">
+                  <CheckCircleIcon size={44} className="mx-auto text-[#166534]" />
+                  <h2 className="font-[var(--font-display)] text-[26px] font-semibold text-[#162120]">
+                    Counselling request received.
+                  </h2>
+                  <p className="mx-auto max-w-[460px] text-[15px] text-[#4b5856]">
+                    Thank you, <strong>{formData.name}</strong>. An admission
+                    counsellor will call <strong>{formData.phone}</strong>{" "}
+                    {SITE.callbackPromise}.
                   </p>
-                  <ul className="mt-5 space-y-1.5 border-t border-[#e4e4e4] pt-4 text-[13px] text-[#3a3f4a]">
-                    {item.details.map((pt) => (
-                      <li key={pt} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#004ce5]" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Card>
-              );
-            })}
-          </div>
-        </Container>
-      </section>
-
-      {/* Expert Counselors */}
-      <section className="border-y border-[#e4e4e4] bg-[#fafaf9] py-14 sm:py-20">
-        <Container>
-          <SectionHeading
-            eyebrow="Mentors"
-            title="Our Expert Counselors"
-            subtitle="Experienced education advisors dedicated to honest, student-first recommendations."
-          />
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {EXPERTS.map((expert) => (
-              <article key={expert.name} className="border border-[#e4e4e4] bg-white flex flex-col">
-                <div className={`flex items-end justify-between bg-gradient-to-br ${expert.bg} p-6 text-white min-h-[130px]`}>
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/80">
-                      {expert.experience} experience
-                    </p>
-                    <h3 className="mt-1 font-[var(--font-display)] text-[21px] font-semibold">
-                      {expert.name}
-                    </h3>
+                  <div className="flex flex-wrap justify-center gap-3 pt-2">
+                    <Button href="/colleges" variant="primary" size="md">
+                      Browse Colleges
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      onClick={() => {
+                        setSubmitted(false);
+                        setStep(1);
+                      }}
+                    >
+                      Submit Another Brief
+                    </Button>
                   </div>
-                  <span className="flex h-11 w-11 items-center justify-center border border-white/30 bg-white/15 font-[var(--font-display)] font-bold">
-                    {expert.initials}
+                </div>
+              ) : (
+                <>
+                  {/* Step Header */}
+                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#e3ddd1] pb-4">
+                    <div>
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#0f5c56]">
+                        Step {step} of 2
+                      </p>
+                      <h2 className="mt-1 font-[var(--font-display)] text-[22px] font-semibold text-[#162120]">
+                        {step === 1
+                          ? "Tell us who is applying."
+                          : "Add course, budget, and exam details."}
+                      </h2>
+                    </div>
+                    <div className="flex gap-1.5" aria-hidden="true">
+                      <span className="h-2 w-10 rounded-full bg-[#0f5c56]" />
+                      <span
+                        className={`h-2 w-10 rounded-full transition-colors ${
+                          step === 2 ? "bg-[#0f5c56]" : "bg-[#e3ddd1]"
+                        }`}
+                      />
+                    </div>
+                  </div>
+
+                  {errors.form && (
+                    <div
+                      role="alert"
+                      className="mb-5 rounded-lg border border-[#fecaca] bg-[#fee2e2] px-4 py-3 text-[13.5px] font-medium text-[#b91c1c]"
+                    >
+                      {errors.form}
+                    </div>
+                  )}
+
+                  {step === 1 ? (
+                    <form onSubmit={handleNextStep} noValidate className="space-y-5">
+                      <div>
+                        <FieldLabel required>I am a</FieldLabel>
+                        <div className="flex flex-wrap gap-2.5">
+                          {["Student", "Parent"].map((role) => (
+                            <Chip
+                              key={role}
+                              active={formData.role === role}
+                              onClick={() => setFormData({ ...formData, role })}
+                            >
+                              I am a {role}
+                            </Chip>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div>
+                          <FieldLabel htmlFor="c-name" required>
+                            Full Name
+                          </FieldLabel>
+                          <Input
+                            id="c-name"
+                            type="text"
+                            autoComplete="name"
+                            placeholder="Enter 3–50 letters"
+                            value={formData.name}
+                            hasError={Boolean(errors.name)}
+                            onChange={(e) => {
+                              setFormData({ ...formData, name: e.target.value });
+                              if (errors.name) setErrors({ ...errors, name: "" });
+                            }}
+                          />
+                          <FieldError>{errors.name}</FieldError>
+                        </div>
+
+                        <div>
+                          <FieldLabel htmlFor="c-phone" required>
+                            10-Digit Mobile Number
+                          </FieldLabel>
+                          <Input
+                            id="c-phone"
+                            type="tel"
+                            inputMode="numeric"
+                            autoComplete="tel-national"
+                            maxLength={10}
+                            placeholder="e.g. 9876543210"
+                            value={formData.phone}
+                            hasError={Boolean(errors.phone)}
+                            onChange={(e) => {
+                              setFormData({
+                                ...formData,
+                                phone: e.target.value.replace(/\D/g, "").slice(0, 10),
+                              });
+                              if (errors.phone) setErrors({ ...errors, phone: "" });
+                            }}
+                          />
+                          <FieldError>{errors.phone}</FieldError>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                        <span className="text-[12.5px] text-[#62706e]">
+                          Next: stream, state, budget &amp; marks (optional)
+                        </span>
+                        <Button type="submit" variant="primary" size="lg">
+                          Continue to Step 2
+                          <ArrowRightIcon size={15} />
+                        </Button>
+                      </div>
+                    </form>
+                  ) : (
+                    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div>
+                          <FieldLabel htmlFor="c-stream">Target Stream</FieldLabel>
+                          <Select
+                            id="c-stream"
+                            value={formData.stream}
+                            onChange={(e) =>
+                              setFormData({ ...formData, stream: e.target.value })
+                            }
+                          >
+                            <option value="">Select stream (optional)</option>
+                            {STREAMS.map((st) => (
+                              <option key={st.key} value={st.name}>
+                                {st.name}
+                              </option>
+                            ))}
+                            <option value="Arts / Design / Other">Arts / Design / Other</option>
+                          </Select>
+                        </div>
+
+                        <div>
+                          <FieldLabel htmlFor="c-state">Preferred State</FieldLabel>
+                          <Select
+                            id="c-state"
+                            value={formData.state}
+                            onChange={(e) =>
+                              setFormData({ ...formData, state: e.target.value })
+                            }
+                          >
+                            <option value="">Select state (optional)</option>
+                            {POPULAR_STATES.map((s) => (
+                              <option key={s} value={s}>
+                                {s}
+                              </option>
+                            ))}
+                          </Select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div>
+                          <FieldLabel htmlFor="c-budget">Annual Fee Budget</FieldLabel>
+                          <Select
+                            id="c-budget"
+                            value={formData.budget}
+                            onChange={(e) =>
+                              setFormData({ ...formData, budget: e.target.value })
+                            }
+                          >
+                            <option value="">Select budget range</option>
+                            {BUDGET_RANGES.map((b) => (
+                              <option key={b} value={b}>
+                                {b}
+                              </option>
+                            ))}
+                          </Select>
+                        </div>
+
+                        <div>
+                          <FieldLabel htmlFor="c-exam">Entrance Exam Appeared</FieldLabel>
+                          <Select
+                            id="c-exam"
+                            value={formData.exam}
+                            onChange={(e) =>
+                              setFormData({ ...formData, exam: e.target.value })
+                            }
+                          >
+                            <option value="">Select exam</option>
+                            {EXAMS.map((ex) => (
+                              <option key={ex} value={ex}>
+                                {ex}
+                              </option>
+                            ))}
+                          </Select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <FieldLabel htmlFor="c-score">
+                          12th Percentage / Exam Score or Rank
+                        </FieldLabel>
+                        <Input
+                          id="c-score"
+                          type="text"
+                          placeholder="e.g. 84% in PCM or 92 percentile in JEE Main"
+                          value={formData.score}
+                          onChange={(e) =>
+                            setFormData({ ...formData, score: e.target.value })
+                          }
+                        />
+                      </div>
+
+                      <div className="border-t border-[#e3ddd1] pt-3">
+                        <button
+                          type="button"
+                          onClick={() => setShowOptional((v) => !v)}
+                          className="text-[13.5px] font-semibold text-[#0f5c56] hover:underline cursor-pointer"
+                        >
+                          {showOptional
+                            ? "− Hide additional details"
+                            : "+ Add more details (target cities or questions)"}
+                        </button>
+
+                        {showOptional && (
+                          <div className="mt-4 space-y-4">
+                            <div>
+                              <FieldLabel htmlFor="c-city">
+                                Preferred Cities or Specific Colleges
+                              </FieldLabel>
+                              <Input
+                                id="c-city"
+                                type="text"
+                                placeholder="e.g. Patna, Pune, Bengaluru"
+                                value={formData.cityPreference}
+                                onChange={(e) =>
+                                  setFormData({
+                                    ...formData,
+                                    cityPreference: e.target.value,
+                                  })
+                                }
+                              />
+                            </div>
+                            <div>
+                              <FieldLabel htmlFor="c-notes">
+                                Any Specific Questions?
+                              </FieldLabel>
+                              <Textarea
+                                id="c-notes"
+                                rows={3}
+                                placeholder="Ask about BSCC eligibility, hostel availability, or scholarship cutoffs..."
+                                value={formData.notes}
+                                onChange={(e) =>
+                                  setFormData({ ...formData, notes: e.target.value })
+                                }
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <Button
+                          type="button"
+                          variant="subtle"
+                          size="md"
+                          onClick={() => setStep(1)}
+                        >
+                          <ChevronLeftIcon size={15} />
+                          Back to Step 1
+                        </Button>
+                        <Button type="submit" disabled={loading} variant="primary" size="lg">
+                          {loading ? "Submitting Brief..." : "Submit Counselling Request"}
+                          {!loading && <ArrowRightIcon size={15} />}
+                        </Button>
+                      </div>
+                    </form>
+                  )}
+                </>
+              )}
+            </Card>
+          </div>
+
+          {/* Alternative Call / WhatsApp Sidebar */}
+          <aside className="lg:col-span-4 space-y-5">
+            <Card tone="ice" className="space-y-4">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#0f5c56]">
+                Prefer to talk?
+              </p>
+              <h3 className="font-[var(--font-display)] text-[22px] font-semibold text-[#082e2b]">
+                Speak with a counsellor directly.
+              </h3>
+              <p className="text-[14px] leading-[1.6] text-[#4b5856]">
+                Available Monday to Saturday, 10:00 AM – 7:00 PM IST. No charges
+                and no obligation.
+              </p>
+              <div className="space-y-2.5 pt-1">
+                <Button href={SITE.phoneHref} variant="primary" size="md" fullWidth>
+                  <PhoneIcon size={15} />
+                  Call {SITE.phone}
+                </Button>
+                <a
+                  href={`${SITE.whatsapp}?text=${encodeURIComponent(
+                    "Hello, I would like free admission counselling."
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#16a34a] px-5 text-[14px] font-medium text-white hover:bg-[#15803d] transition-colors"
+                >
+                  <WhatsAppIcon size={16} />
+                  Message on WhatsApp
+                </a>
+              </div>
+            </Card>
+
+            <Card tone="white">
+              <h3 className="font-[var(--font-display)] text-[18px] font-semibold text-[#162120]">
+                Useful before your call
+              </h3>
+              <ul className="mt-3 space-y-2 text-[13.5px]">
+                <li>
+                  <Link href="/compare" className="font-medium text-[#0f5c56] hover:underline">
+                    Compare colleges side by side →
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/bihar-credit-card" className="font-medium text-[#0f5c56] hover:underline">
+                    Check Bihar Student Credit Card list →
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/courses-after-12th" className="font-medium text-[#0f5c56] hover:underline">
+                    Explore courses after 12th →
+                  </Link>
+                </li>
+              </ul>
+            </Card>
+          </aside>
+        </div>
+      </Section>
+
+      {/* What We Cover */}
+      <Section tone="white" border>
+        <SectionHeading
+          eyebrow="How We Help"
+          title="Four areas our counselling desk covers."
+          align="left"
+          className="mb-8"
+        />
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {PILLARS.map((item) => {
+            const Icon = item.Icon;
+            return (
+              <Card key={item.num} tone="paper" className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#e4f2ef] text-[#0f5c56]">
+                    <Icon size={19} />
+                  </span>
+                  <span className="font-[var(--font-mono)] text-[12px] font-semibold text-[#62706e]">
+                    {item.num}
                   </span>
                 </div>
-                <div className="flex flex-1 flex-col justify-between p-6">
-                  <div>
-                    <p className="text-[13px] font-semibold text-[#004ce5]">{expert.role}</p>
-                    <p className="mt-3 text-[14px] leading-[1.6] text-[#52525c]">{expert.bio}</p>
-                  </div>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {expert.expertise.map((skill) => (
-                      <Badge key={skill} tone="neutral">
-                        {skill}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </Container>
-      </section>
+                <h3 className="font-[var(--font-display)] text-[18px] font-semibold text-[#162120]">
+                  {item.title}
+                </h3>
+                <p className="text-[13.5px] leading-[1.6] text-[#4b5856]">
+                  {item.desc}
+                </p>
+              </Card>
+            );
+          })}
+        </div>
+      </Section>
 
-      {/* Counselling Request Form */}
-      <section id="counselling-form" className="py-14 sm:py-20">
-        <Container size="narrow">
-          <Card className="border-t-4 border-t-[#004ce5]" padding="p-6 sm:p-10">
-            <SectionHeading
-              eyebrow="Schedule Call"
-              title="Request a Free Counselling Session"
-              subtitle="Fill the form below. Our expert counselor will contact you shortly."
-            />
-
-            <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
-                  <FieldLabel htmlFor="c-name" required>Full Name</FieldLabel>
-                  <Input
-                    id="c-name"
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Enter your full name"
-                  />
-                </div>
-                <div>
-                  <FieldLabel htmlFor="c-phone" required>Mobile Number</FieldLabel>
-                  <Input
-                    id="c-phone"
-                    type="tel"
-                    required
-                    value={formData.phone}
-                    onChange={(e) =>
-                      setFormData({ ...formData, phone: e.target.value.slice(0, 10) })
-                    }
-                    placeholder="10-digit mobile number"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
-                  <FieldLabel htmlFor="c-email" required>Email Address</FieldLabel>
-                  <Input
-                    id="c-email"
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="Enter your email address"
-                  />
-                </div>
-                <div>
-                  <FieldLabel htmlFor="c-course" required>Interested Course</FieldLabel>
-                  <Select
-                    id="c-course"
-                    required
-                    value={formData.course}
-                    onChange={(e) => setFormData({ ...formData, course: e.target.value })}
-                  >
-                    <option value="">Select Course</option>
-                    <option value="Engineering (B.Tech/BE)">Engineering (B.Tech/BE)</option>
-                    <option value="Medical (MBBS/BDS)">Medical (MBBS/BDS)</option>
-                    <option value="Management (BBA/MBA)">Management (BBA/MBA)</option>
-                    <option value="Computer Applications (BCA/MCA)">Computer Applications (BCA/MCA)</option>
-                    <option value="Commerce (B.Com/M.Com)">Commerce (B.Com/M.Com)</option>
-                    <option value="Arts (BA/MA)">Arts (BA/MA)</option>
-                    <option value="Law (LLB/LLM)">Law (LLB/LLM)</option>
-                    <option value="Design (B.Des/M.Des)">Design (B.Des/M.Des)</option>
-                  </Select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div>
-                  <FieldLabel htmlFor="c-city" required>Your City</FieldLabel>
-                  <Select
-                    id="c-city"
-                    required
-                    value={formData.city}
-                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                  >
-                    <option value="">Select City</option>
-                    <option value="Mumbai">Mumbai</option>
-                    <option value="Delhi">Delhi</option>
-                    <option value="Bangalore">Bangalore</option>
-                    <option value="Chennai">Chennai</option>
-                    <option value="Kolkata">Kolkata</option>
-                    <option value="Patna">Patna</option>
-                    <option value="Lucknow">Lucknow</option>
-                    <option value="Chandigarh">Chandigarh</option>
-                    <option value="Other">Other</option>
-                  </Select>
-                </div>
-                <div>
-                  <FieldLabel htmlFor="c-time">Preferred Call Time</FieldLabel>
-                  <Select
-                    id="c-time"
-                    value={formData.preferredTime}
-                    onChange={(e) =>
-                      setFormData({ ...formData, preferredTime: e.target.value })
-                    }
-                  >
-                    <option value="">Select Time Slot</option>
-                    <option value="Morning (10 AM - 12 PM)">Morning (10 AM - 12 PM)</option>
-                    <option value="Afternoon (2 PM - 4 PM)">Afternoon (2 PM - 4 PM)</option>
-                    <option value="Evening (5 PM - 7 PM)">Evening (5 PM - 7 PM)</option>
-                  </Select>
-                </div>
-              </div>
-
-              <div>
-                <FieldLabel htmlFor="c-msg">Your Query / Message</FieldLabel>
-                <Textarea
-                  id="c-msg"
-                  rows={3}
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder="Tell us about your career concerns..."
-                />
-              </div>
-
-              <Button type="submit" disabled={loading} variant="primary" size="lg" fullWidth>
-                {loading ? "Submitting..." : "Request Free Counselling"}
-                {!loading && <ArrowRightIcon size={15} />}
-              </Button>
-              <p className="text-center text-[12px] text-[#616161]">
-                By submitting, you agree to our Terms of Use &amp; Privacy Policy.
-              </p>
-            </form>
-          </Card>
-        </Container>
-      </section>
-
-      {/* FAQs */}
-      <section className="border-t border-[#e4e4e4] bg-[#fafaf9] py-14 sm:py-20">
-        <Container size="narrow">
-          <SectionHeading eyebrow="FAQ" title="Frequently Asked Questions" />
-          <div className="mt-8">
-            <Accordion items={FAQS} defaultOpenIndex={0} />
-          </div>
-        </Container>
-      </section>
+      {/* Counselling FAQs */}
+      <Section tone="paper">
+        <div className="max-w-[820px] mx-auto">
+          <SectionHeading
+            eyebrow="Questions"
+            title="Counselling FAQ."
+            align="left"
+            className="mb-6"
+          />
+          <Accordion items={FAQS} defaultOpenIndex={0} />
+        </div>
+      </Section>
     </div>
   );
 }

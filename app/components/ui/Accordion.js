@@ -32,7 +32,7 @@ export default function Accordion({
       className={`divide-y ${
         isDark
           ? "divide-white/15 border-y border-white/15"
-          : "divide-[#e4e4e4] border-y border-[#e4e4e4]"
+          : "divide-[#e3ddd1] border-y border-[#e3ddd1]"
       } ${className}`}
     >
       {items.map((item, idx) => {
@@ -50,29 +50,29 @@ export default function Accordion({
               onClick={() => toggle(idx)}
               className={`flex w-full items-center justify-between gap-4 py-5 px-1 text-left min-h-[56px] cursor-pointer transition-colors duration-150 ${
                 isDark
-                  ? "text-white hover:text-[#7cc4ff]"
-                  : "text-[#011845] hover:text-[#004ce5]"
+                  ? "text-white hover:text-[#fcd34d]"
+                  : "text-[#162120] hover:text-[#0f5c56]"
               }`}
             >
               <span className="flex items-start gap-4">
                 <span
                   className={`font-[var(--font-mono)] text-[12px] font-semibold pt-1 shrink-0 ${
-                    isDark ? "text-[#7cc4ff]" : "text-[#004ce5]"
+                    isDark ? "text-[#fcd34d]" : "text-[#0f5c56]"
                   }`}
                 >
                   {String(idx + 1).padStart(2, "0")}
                 </span>
-                <span className="text-[15px] sm:text-[17px] font-semibold leading-[1.4]">
+                <span className="text-[15.5px] sm:text-[17px] font-semibold leading-[1.4]">
                   {item.question || item.q}
                 </span>
               </span>
               <span
-                className={`shrink-0 flex h-8 w-8 items-center justify-center border transition-colors ${
+                className={`shrink-0 flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
                   isDark
                     ? "border-white/25 text-white"
                     : isOpen
-                    ? "border-[#004ce5] bg-[#004ce5] text-white"
-                    : "border-[#e4e4e4] text-[#011845]"
+                    ? "border-[#0f5c56] bg-[#0f5c56] text-white"
+                    : "border-[#cbc3b3] text-[#162120]"
                 }`}
               >
                 {isOpen ? <MinusIcon size={15} /> : <PlusIcon size={15} />}
@@ -88,8 +88,8 @@ export default function Accordion({
             >
               <div className="accordion-inner">
                 <div
-                  className={`pb-5 pl-9 pr-4 text-[14px] sm:text-[15px] leading-[1.65] ${
-                    isDark ? "text-white/75" : "text-[#52525c]"
+                  className={`pb-5 pl-9 pr-4 text-[14.5px] sm:text-[15px] leading-[1.65] ${
+                    isDark ? "text-white/80" : "text-[#4b5856]"
                   }`}
                 >
                   {item.answer || item.a}

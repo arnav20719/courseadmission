@@ -51,6 +51,14 @@ export default function ComparePage() {
   );
 
   useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("compareColleges") || "[]");
+      if (Array.isArray(saved) && saved.length > 0) {
+        requestAnimationFrame(() => setSelectedColleges(saved.slice(0, 3)));
+      }
+    } catch {
+      // ignore storage errors
+    }
     fetchColleges(1, searchTerm);
   }, [searchTerm, fetchColleges]);
 
@@ -60,16 +68,33 @@ export default function ComparePage() {
       return;
     }
     if (!selectedColleges.find((c) => c.id === college.id)) {
-      setSelectedColleges([...selectedColleges, college]);
+      const next = [...selectedColleges, college];
+      setSelectedColleges(next);
+      try {
+        localStorage.setItem("compareColleges", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
     }
   };
 
   const removeFromCompare = (collegeId) => {
-    setSelectedColleges(selectedColleges.filter((c) => c.id !== collegeId));
+    const next = selectedColleges.filter((c) => c.id !== collegeId);
+    setSelectedColleges(next);
+    try {
+      localStorage.setItem("compareColleges", JSON.stringify(next));
+    } catch {
+      // ignore
+    }
   };
 
   const clearComparison = () => {
     setSelectedColleges([]);
+    try {
+      localStorage.removeItem("compareColleges");
+    } catch {
+      // ignore
+    }
   };
 
   const filteredColleges = colleges.filter((college) =>
@@ -77,20 +102,20 @@ export default function ComparePage() {
   );
 
   return (
-    <div className="bg-white">
-      <section className="hero-perspective-bg border-b border-[#e4e4e4] py-12 sm:py-16">
+    <div className="bg-[#faf7f2]">
+      <section className="editorial-hero-bg border-b border-[#e3ddd1] py-12 sm:py-16">
         <Container>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#004ce5] hover:text-[#003bb3]"
+            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0f5c56] hover:underline"
           >
             <ChevronLeftIcon size={15} />
             Back to Home
           </Link>
-          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-medium leading-[1.1] text-[#011845]">
-            Compare Colleges Side by Side
+          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-semibold leading-[1.1] text-[#162120]">
+            Compare colleges side by side.
           </h1>
-          <p className="mt-2.5 max-w-[640px] text-[15px] text-[#52525c]">
+          <p className="mt-2.5 max-w-[640px] text-[15px] text-[#4b5856]">
             Select up to 3 colleges to compare annual fees, stream focus,
             ownership type, and location in one structured matrix.
           </p>
@@ -111,10 +136,10 @@ export default function ComparePage() {
                 </Button>
               </div>
 
-              <div className="overflow-x-auto border border-[#011845]">
+              <div className="overflow-x-auto rounded-xl border border-[#082e2b]">
                 <table className="w-full min-w-[640px] border-collapse bg-white text-left text-[14px]">
                   <thead>
-                    <tr className="bg-[#011845] text-white">
+                    <tr className="bg-[#082e2b] text-white">
                       <th className="w-48 p-4 text-[12px] font-semibold uppercase tracking-[0.08em]">
                         Parameter
                       </th>
@@ -238,36 +263,36 @@ export default function ComparePage() {
                   return (
                     <div
                       key={college.id}
-                      className={`flex flex-col justify-between border p-6 transition-colors ${
+                      className={`flex flex-col justify-between rounded-xl border p-6 transition-colors ${
                         isSelected
-                          ? "border-[#004ce5] bg-[#e9f1ff]/40"
-                          : "border-[#e4e4e4] bg-white hover:border-[#011a53]"
+                          ? "border-[#0f5c56] bg-[#e4f2ef]/55"
+                          : "border-[#e3ddd1] bg-white hover:border-[#0f5c56]"
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <Badge tone={isSelected ? "royal" : "neutral"}>
+                          <Badge tone={isSelected ? "primary" : "neutral"}>
                             <BuildingIcon size={12} />
                             {college.type}
                           </Badge>
                           {isSelected && (
-                            <CheckCircleIcon size={18} className="text-[#004ce5]" />
+                            <CheckCircleIcon size={18} className="text-[#0f5c56]" />
                           )}
                         </div>
-                        <h3 className="mt-3 font-[var(--font-display)] text-[18px] font-semibold text-[#011845]">
+                        <h3 className="mt-3 font-[var(--font-display)] text-[18px] font-semibold text-[#162120]">
                           {college.name}
                         </h3>
-                        <div className="mt-3 space-y-1 text-[13px] text-[#52525c]">
+                        <div className="mt-3 space-y-1 text-[13px] text-[#4b5856]">
                           <p className="flex items-center gap-2">
-                            <MapPinIcon size={14} className="text-[#004ce5]" />
+                            <MapPinIcon size={14} className="text-[#0f5c56]" />
                             {college.city}, {college.state}
                           </p>
                           <p className="flex items-center gap-2">
-                            <BookOpenIcon size={14} className="text-[#004ce5]" />
+                            <BookOpenIcon size={14} className="text-[#0f5c56]" />
                             {college.stream}
                           </p>
                         </div>
-                        <p className="mt-4 text-[14px] font-semibold text-[#011845]">
+                        <p className="mt-4 text-[14px] font-semibold text-[#162120]">
                           {college.fees_ug_inr
                             ? `₹${college.fees_ug_inr.toLocaleString()}/year`
                             : "Fees: Not available"}

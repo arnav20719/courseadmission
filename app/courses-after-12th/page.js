@@ -71,16 +71,16 @@ const SECTIONS = [
 
 export default function CoursesAfter12thPage() {
   return (
-    <div className="bg-white">
-      <section className="hero-perspective-bg border-b border-[#e4e4e4] py-12 sm:py-16">
+    <div className="bg-[#faf7f2]">
+      <section className="editorial-hero-bg border-b border-[#e3ddd1] py-12 sm:py-16">
         <Container>
-          <Link href="/" className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#004ce5] hover:text-[#003bb3]">
+          <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0f5c56] hover:underline">
             <ChevronLeftIcon size={15} /> Back to Home
           </Link>
-          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-medium leading-[1.12] text-[#011845]">
-            Courses After 12th
+          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-semibold leading-[1.12] text-[#162120]">
+            Courses after 12th.
           </h1>
-          <p className="mt-2.5 max-w-[640px] text-[15px] text-[#52525c]">
+          <p className="mt-2.5 max-w-[640px] text-[15px] text-[#4b5856]">
             Complete stream-wise directory of undergraduate degrees and
             professional pathways after Class 12.
           </p>
@@ -91,19 +91,19 @@ export default function CoursesAfter12thPage() {
         <Container className="space-y-8">
           {SECTIONS.map((sec) => (
             <Card key={sec.num} tone={sec.tone}>
-              <p className="font-[var(--font-mono)] text-[12px] font-semibold text-[#004ce5]">
+              <p className="font-[var(--font-mono)] text-[12px] font-semibold text-[#0f5c56]">
                 {sec.num}
               </p>
-              <h2 className="mt-1 font-[var(--font-display)] text-[22px] sm:text-[24px] font-semibold text-[#011845]">
+              <h2 className="mt-1 font-[var(--font-display)] text-[22px] sm:text-[24px] font-semibold text-[#162120]">
                 {sec.title}
               </h2>
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {sec.items.map((item) => (
-                  <div key={item.name} className="border border-[#e4e4e4] bg-white p-4">
-                    <h3 className="text-[15px] font-semibold text-[#011845]">
+                  <div key={item.name} className="rounded-lg border border-[#e3ddd1] bg-white p-4">
+                    <h3 className="text-[15px] font-semibold text-[#162120]">
                       {item.name}
                     </h3>
-                    <p className="mt-1.5 text-[13px] text-[#52525c]">{item.desc}</p>
+                    <p className="mt-1.5 text-[13.5px] text-[#4b5856]">{item.desc}</p>
                   </div>
                 ))}
               </div>

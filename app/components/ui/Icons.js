@@ -1,4 +1,4 @@
-export function BrandMark({ className = "w-7 h-7" }) {
+export function BrandMark({ className = "w-8 h-8" }) {
   return (
     <svg
       className={className}
@@ -7,9 +7,10 @@ export function BrandMark({ className = "w-7 h-7" }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="32" height="32" fill="#004CE5" />
-      <path d="M7 22L16 8L25 22H20.8L16 14.3L11.2 22H7Z" fill="#FFFFFF" />
-      <rect x="13" y="21" width="6" height="3" fill="#06B6D4" />
+      <rect width="32" height="32" rx="8" fill="#0F5C56" />
+      <path d="M16 7L26 12L16 17L6 12L16 7Z" fill="#FFFFFF" />
+      <path d="M10 15.5V21C10 22.8 12.7 24.5 16 24.5C19.3 24.5 22 22.8 22 21V15.5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="25" cy="18.5" r="2.2" fill="#F59E0B" />
     </svg>
   );
 }

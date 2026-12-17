@@ -39,16 +39,16 @@ export default function OtherCoursesPage() {
   );
 
   return (
-    <div className="bg-white">
-      <section className="hero-perspective-bg border-b border-[#e4e4e4] py-12 sm:py-16">
+    <div className="bg-[#faf7f2]">
+      <section className="editorial-hero-bg border-b border-[#e3ddd1] py-12 sm:py-16">
         <Container>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#004ce5]">
-            &lt; Beyond Engineering &amp; Medical &gt;
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#0f5c56]">
+            Beyond Engineering &amp; Medical
           </p>
-          <h1 className="mt-3 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-medium leading-[1.1] text-[#011845]">
-            Other Popular Courses
+          <h1 className="mt-3 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-semibold leading-[1.1] text-[#162120]">
+            Other popular courses.
           </h1>
-          <p className="mt-2.5 max-w-[620px] text-[15px] text-[#52525c]">
+          <p className="mt-2.5 max-w-[620px] text-[15px] text-[#4b5856]">
             Explore diverse undergraduate degree options across commerce, law,
             healthcare, management, computer applications, and design.
           </p>
@@ -73,7 +73,7 @@ export default function OtherCoursesPage() {
       <section className="py-12 sm:py-16">
         <Container>
           {filteredCourses.length === 0 ? (
-            <div className="border border-[#e4e4e4] bg-[#fafaf9] p-12 text-center text-[#52525c]">
+            <div className="rounded-xl border border-[#e3ddd1] bg-white p-12 text-center text-[#4b5856]">
               No courses found matching &ldquo;{searchTerm}&rdquo;.
             </div>
           ) : (
@@ -83,11 +83,11 @@ export default function OtherCoursesPage() {
                 return (
                   <article
                     key={course.name}
-                    className="flex flex-col justify-between border border-[#e4e4e4] bg-white p-6 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[#004ce5]"
+                    className="flex flex-col justify-between rounded-xl border border-[#e3ddd1] bg-white p-6 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[#0f5c56]"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-3">
-                        <span className="flex h-11 w-11 items-center justify-center bg-[#e9f1ff] text-[#004ce5]">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#e4f2ef] text-[#0f5c56]">
                           <Icon size={20} />
                         </span>
                         <Badge tone="neutral">
@@ -96,22 +96,22 @@ export default function OtherCoursesPage() {
                         </Badge>
                       </div>
 
-                      <h2 className="mt-4 font-[var(--font-display)] text-[22px] font-semibold text-[#011845]">
+                      <h2 className="mt-4 font-[var(--font-display)] text-[22px] font-semibold text-[#162120]">
                         {course.name}
                       </h2>
 
-                      <dl className="mt-4 space-y-2.5 border-t border-[#e4e4e4] pt-4 text-[13px]">
+                      <dl className="mt-4 space-y-2.5 border-t border-[#e3ddd1] pt-4 text-[13px]">
                         <div>
-                          <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#616161]">
+                          <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#62706e]">
                             Eligibility
                           </dt>
-                          <dd className="mt-0.5 text-[#121212]">{course.eligibility}</dd>
+                          <dd className="mt-0.5 text-[#162120]">{course.eligibility}</dd>
                         </div>
                         <div>
-                          <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#616161]">
+                          <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#62706e]">
                             Career Options
                           </dt>
-                          <dd className="mt-0.5 text-[#52525c]">{course.careers}</dd>
+                          <dd className="mt-0.5 text-[#4b5856]">{course.careers}</dd>
                         </div>
                       </dl>
                     </div>

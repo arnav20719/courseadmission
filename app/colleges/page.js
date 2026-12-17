@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import {
   Container,
   Badge,
   Button,
+  Chip,
   Input,
   Select,
   CollegeGridSkeleton,
@@ -30,11 +31,29 @@ export default function CollegesPage() {
     state: "",
     stream: "",
     type: "",
+    bscc: false,
+    naac: false,
   });
   const [filtersReady, setFiltersReady] = useState(false);
+  const initialPageRef = useRef(1);
   const [states, setStates] = useState([]);
   const [streams, setStreams] = useState([]);
   const [types, setTypes] = useState([]);
+
+  const syncUrl = useCallback((activeFilters, page = 1) => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (activeFilters.search) params.set("search", activeFilters.search);
+    if (activeFilters.state) params.set("state", activeFilters.state);
+    if (activeFilters.stream) params.set("stream", activeFilters.stream);
+    if (activeFilters.type) params.set("type", activeFilters.type);
+    if (activeFilters.bscc) params.set("bscc", "true");
+    if (activeFilters.naac) params.set("naac", "true");
+    if (page > 1) params.set("page", String(page));
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, "", nextUrl);
+  }, []);
 
   const fetchColleges = useCallback(
     async (page = 1, activeFilters = filters) => {
@@ -47,6 +66,8 @@ export default function CollegesPage() {
         ...(activeFilters.state && { state: activeFilters.state }),
         ...(activeFilters.stream && { stream: activeFilters.stream }),
         ...(activeFilters.type && { type: activeFilters.type }),
+        ...(activeFilters.bscc && { bscc: "true" }),
+        ...(activeFilters.naac && { naac: "true" }),
       });
 
       try {
@@ -64,68 +85,78 @@ export default function CollegesPage() {
     [filters]
   );
 
-  // Initialize URL query params + fetch filter metadata once
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
-    const initialSearch = sp.get("search") || "";
-    const initialStream = sp.get("stream") || "";
-    if (initialSearch || initialStream) {
-      requestAnimationFrame(() => {
-        setFilters((prev) => ({
-          ...prev,
-          search: initialSearch || prev.search,
-          stream: initialStream || prev.stream,
-        }));
-        setFiltersReady(true);
-      });
-    } else {
-      requestAnimationFrame(() => setFiltersReady(true));
-    }
+    const initialFilters = {
+      search: sp.get("search") || "",
+      state: sp.get("state") || "",
+      stream: sp.get("stream") || "",
+      type: sp.get("type") || "",
+      bscc: sp.get("bscc") === "true",
+      naac: sp.get("naac") === "true",
+    };
+    initialPageRef.current = Math.max(1, Number(sp.get("page")) || 1);
 
-    fetch("/api/colleges?limit=1000")
+    requestAnimationFrame(() => {
+      setFilters(initialFilters);
+      setFiltersReady(true);
+    });
+
+    fetch("/api/colleges?limit=1")
       .then((res) => res.json())
       .then((data) => {
-        const allColleges = data.colleges || [];
-        setStates([...new Set(allColleges.map((c) => c.state).filter(Boolean))].sort());
-        setStreams([...new Set(allColleges.map((c) => c.stream).filter(Boolean))].sort());
-        setTypes([...new Set(allColleges.map((c) => c.type).filter(Boolean))].sort());
+        if (data.facets) {
+          setStates(data.facets.states || []);
+          setStreams(data.facets.streams || []);
+          setTypes(data.facets.types || []);
+        }
       })
       .catch(() => {});
   }, []);
 
   useEffect(() => {
     if (!filtersReady) return;
-    fetchColleges(1, filters);
-  }, [filters, filtersReady, fetchColleges]);
+    const targetPage = initialPageRef.current;
+    initialPageRef.current = 1;
+    syncUrl(filters, targetPage);
+    fetchColleges(targetPage, filters);
+  }, [filters, filtersReady, fetchColleges, syncUrl]);
 
   const handleFilterChange = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
   };
 
   const clearFilters = () => {
-    setFilters({ search: "", state: "", stream: "", type: "" });
+    setFilters({ search: "", state: "", stream: "", type: "", bscc: false, naac: false });
+  };
+
+  const handlePageChange = (newPage) => {
+    syncUrl(filters, newPage);
+    fetchColleges(newPage, filters);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const hasActiveFilters = Boolean(
-    filters.search || filters.state || filters.stream || filters.type
+    filters.search || filters.state || filters.stream || filters.type || filters.bscc || filters.naac
   );
 
   return (
-    <div className="bg-white">
+    <div className="bg-[#faf7f2]">
       {/* Subpage Hero */}
-      <section className="hero-perspective-bg border-b border-[#e4e4e4] py-12 sm:py-16">
+      <section className="editorial-hero-bg border-b border-[#e3ddd1] py-12 sm:py-14">
         <Container>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#004ce5]">
-            &lt; College Directory &gt;
-          </p>
+          <span className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#0f5c56]">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#d97706]" aria-hidden="true" />
+            College Directory
+          </span>
           <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-medium leading-[1.1] tracking-[-0.025em] text-[#011845]">
-                Explore Colleges Across India
+              <h1 className="font-[var(--font-display)] text-[clamp(2rem,3.8vw,3rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#162120]">
+                Explore colleges across India.
               </h1>
-              <p className="mt-2.5 text-[15px] text-[#52525c]">
-                Showing <strong className="text-[#011845]">{colleges.length}</strong> of{" "}
-                <strong className="text-[#011845]">{pagination.total}</strong> listed institutions
+              <p className="mt-2.5 text-[15px] text-[#4b5856]">
+                Showing <strong className="text-[#162120]">{colleges.length}</strong> of{" "}
+                <strong className="text-[#162120]">{pagination.total.toLocaleString()}</strong> listed institutions
               </p>
             </div>
             <Button href="/compare" variant="secondary" size="md">
@@ -136,19 +167,19 @@ export default function CollegesPage() {
         </Container>
       </section>
 
-      {/* Filter Bar */}
-      <section className="border-b border-[#e4e4e4] bg-[#fafaf9] py-5">
+      {/* Filter Bar + Quick Chips */}
+      <section className="border-b border-[#e3ddd1] bg-white py-5">
         <Container>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
             <div className="relative md:col-span-5">
               <SearchIcon
                 size={16}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#616161]"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#62706e]"
               />
               <Input
                 type="text"
                 aria-label="Search colleges by name"
-                placeholder="Search colleges by name..."
+                placeholder="Search college name, city, or AISHE code..."
                 value={filters.search}
                 onChange={(e) => handleFilterChange("search", e.target.value)}
                 className="pl-10"
@@ -212,6 +243,37 @@ export default function CollegesPage() {
               </Button>
             </div>
           </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Chip
+              active={filters.bscc}
+              onClick={() => handleFilterChange("bscc", !filters.bscc)}
+            >
+              Bihar Credit Card Eligible
+            </Chip>
+            <Chip
+              active={filters.naac}
+              onClick={() => handleFilterChange("naac", !filters.naac)}
+            >
+              NAAC Accredited
+            </Chip>
+            <Chip
+              active={filters.type === "Government"}
+              onClick={() =>
+                handleFilterChange("type", filters.type === "Government" ? "" : "Government")
+              }
+            >
+              Government
+            </Chip>
+            <Chip
+              active={filters.type === "Private"}
+              onClick={() =>
+                handleFilterChange("type", filters.type === "Private" ? "" : "Private")
+              }
+            >
+              Private
+            </Chip>
+          </div>
         </Container>
       </section>
 
@@ -221,7 +283,7 @@ export default function CollegesPage() {
           {errorMsg && (
             <div
               role="alert"
-              className="mb-6 border border-[#fecaca] bg-[#fee2e2] p-4 text-[14px] text-[#b91c1c]"
+              className="mb-6 rounded-xl border border-[#fecaca] bg-[#fee2e2] p-4 text-[14px] text-[#b91c1c]"
             >
               {errorMsg}
             </div>
@@ -230,11 +292,11 @@ export default function CollegesPage() {
           {loading ? (
             <CollegeGridSkeleton count={9} />
           ) : colleges.length === 0 ? (
-            <div className="border border-[#e4e4e4] bg-[#fafaf9] p-12 text-center">
-              <h2 className="font-[var(--font-display)] text-[22px] font-semibold text-[#011845]">
-                No colleges match your filters
+            <div className="rounded-xl border border-[#e3ddd1] bg-white p-12 text-center">
+              <h2 className="font-[var(--font-display)] text-[22px] font-semibold text-[#162120]">
+                No colleges match your filters.
               </h2>
-              <p className="mt-2 text-[14px] text-[#52525c]">
+              <p className="mt-2 text-[14px] text-[#4b5856]">
                 Try clearing one or more filters or broadening your search term.
               </p>
               <Button onClick={clearFilters} variant="primary" className="mt-6">
@@ -247,7 +309,7 @@ export default function CollegesPage() {
                 <Link
                   key={college.id}
                   href={`/colleges/${college.slug}`}
-                  className="group flex flex-col justify-between border border-[#e4e4e4] bg-white p-6 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[#004ce5]"
+                  className="group flex flex-col justify-between rounded-xl border border-[#e3ddd1] bg-white p-6 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[#0f5c56]"
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -255,26 +317,26 @@ export default function CollegesPage() {
                         tone={
                           college.type?.toLowerCase().includes("gov")
                             ? "success"
-                            : "blue"
+                            : "teal"
                         }
                       >
                         <BuildingIcon size={12} />
                         {college.type || "College"}
                       </Badge>
                       {college.stream && (
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#616161]">
+                        <span className="text-[11.5px] font-semibold text-[#62706e]">
                           {college.stream}
                         </span>
                       )}
                     </div>
 
-                    <h2 className="mt-4 font-[var(--font-display)] text-[19px] font-semibold leading-[1.3] text-[#011845] group-hover:text-[#004ce5] transition-colors">
+                    <h2 className="mt-4 font-[var(--font-display)] text-[19px] font-semibold leading-[1.3] text-[#162120] group-hover:text-[#0f5c56] transition-colors">
                       {college.name}
                     </h2>
 
-                    <div className="mt-4 space-y-1.5 text-[13px] text-[#52525c]">
+                    <div className="mt-4 space-y-1.5 text-[13px] text-[#4b5856]">
                       <p className="flex items-center gap-2">
-                        <MapPinIcon size={14} className="shrink-0 text-[#004ce5]" />
+                        <MapPinIcon size={14} className="shrink-0 text-[#0f5c56]" />
                         <span>
                           {college.city}
                           {college.city && college.state ? ", " : ""}
@@ -282,43 +344,62 @@ export default function CollegesPage() {
                         </span>
                       </p>
                       <p className="flex items-center gap-2">
-                        <BookOpenIcon size={14} className="shrink-0 text-[#004ce5]" />
-                        <span>{college.stream || "Multiple Streams"}</span>
+                        <BookOpenIcon size={14} className="shrink-0 text-[#0f5c56]" />
+                        <span>
+                          {college.stream}
+                          {college.establishedYear ? ` · Est. ${college.establishedYear}` : ""}
+                        </span>
                       </p>
                     </div>
+
+                    {(college.naacGrade || college.bsccEligible) && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {college.naacGrade && (
+                          <Badge tone="teal">NAAC {college.naacGrade}</Badge>
+                        )}
+                        {college.bsccEligible && (
+                          <Badge tone="marigold">BSCC Eligible</Badge>
+                        )}
+                      </div>
+                    )}
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-[#e4e4e4] pt-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#011845] group-hover:text-[#004ce5]">
-                    <span>View Details</span>
-                    <ArrowRightIcon size={14} />
+                  <div className="mt-6 flex items-center justify-between border-t border-[#e3ddd1] pt-4 text-[13px] font-semibold text-[#0f5c56]">
+                    <span>
+                      {college.fees_ug_inr
+                        ? `₹${college.fees_ug_inr.toLocaleString()}/yr`
+                        : "View details"}
+                    </span>
+                    <ArrowRightIcon
+                      size={15}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
                   </div>
                 </Link>
               ))}
             </div>
           )}
 
-          {/* Pagination */}
-          {pagination.totalPages > 1 && (
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+          {!loading && pagination.totalPages > 1 && (
+            <div className="mt-12 flex items-center justify-center gap-4">
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => fetchColleges(pagination.page - 1, filters)}
+                onClick={() => handlePageChange(pagination.page - 1)}
                 disabled={pagination.page === 1}
-                className="min-h-[44px]"
               >
                 <ChevronLeftIcon size={15} />
                 Previous
               </Button>
-              <span className="inline-flex min-h-[44px] items-center bg-[#011845] px-5 text-[13px] font-semibold text-white">
-                Page {pagination.page} of {pagination.totalPages}
+              <span className="text-[13px] font-medium text-[#4b5856]">
+                Page <strong className="text-[#162120]">{pagination.page}</strong> of{" "}
+                <strong className="text-[#162120]">{pagination.totalPages}</strong>
               </span>
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => fetchColleges(pagination.page + 1, filters)}
+                onClick={() => handlePageChange(pagination.page + 1)}
                 disabled={pagination.page === pagination.totalPages}
-                className="min-h-[44px]"
               >
                 Next
                 <ChevronRightIcon size={15} />

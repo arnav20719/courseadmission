@@ -1,62 +1,31 @@
-import { prisma } from "@/lib/prisma";
+import { queryColleges } from "@/lib/colleges-data";
 
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "20");
+    const page = parseInt(searchParams.get("page") || "1", 10);
+    const limit = parseInt(searchParams.get("limit") || "20", 10);
     const search = searchParams.get("search") || "";
     const state = searchParams.get("state") || "";
     const stream = searchParams.get("stream") || "";
     const type = searchParams.get("type") || "";
-    
-    const skip = (page - 1) * limit;
-    
-    // Build where clause
-    let where = {};
-    if (search) {
-      where.name = { contains: search, mode: "insensitive" };
-    }
-    if (state) {
-      where.state = state;
-    }
-    if (stream) {
-      where.stream = { contains: stream, mode: "insensitive" };
-    }
-    if (type) {
-      where.type = type;
-    }
-    
-    // Get total count for pagination
-    const total = await prisma.college.count({ where });
-    
-    // Get paginated colleges
-    const colleges = await prisma.college.findMany({
-      where,
-      skip,
-      take: limit,
-      orderBy: { name: "asc" },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        state: true,
-        city: true,
-        stream: true,
-        type: true,
-        fees_ug_inr: true,
-      },
+    const district = searchParams.get("district") || "";
+    const bsccOnly = searchParams.get("bscc") === "true";
+    const naacOnly = searchParams.get("naac") === "true";
+
+    const result = await queryColleges({
+      page,
+      limit,
+      search,
+      state,
+      stream,
+      type,
+      district,
+      bsccOnly,
+      naacOnly,
     });
-    
-    return Response.json({
-      colleges,
-      pagination: {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit),
-      },
-    });
+
+    return Response.json(result);
   } catch (error) {
     console.error("API Error:", error);
     return Response.json({ error: error.message }, { status: 500 });

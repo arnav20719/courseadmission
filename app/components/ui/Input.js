@@ -1,11 +1,11 @@
 const baseField =
-  "w-full min-h-[44px] px-3.5 py-2.5 bg-white text-[#121212] text-[15px] placeholder:text-[#73737c] border border-[#d1d5dc] rounded-none transition-colors duration-150 focus:outline-none focus:border-[#004ce5] focus:ring-2 focus:ring-[#004ce5]/15 disabled:bg-[#f5f5f5] disabled:text-[#616161]";
+  "w-full min-h-[44px] px-3.5 py-2.5 bg-white text-[#162120] text-[15px] placeholder:text-[#62706e] border border-[#cbc3b3] rounded-lg transition-colors duration-150 focus:outline-none focus:border-[#0f5c56] focus:ring-2 focus:ring-[#0f5c56]/15 disabled:bg-[#f3ede2] disabled:text-[#62706e]";
 
 export function FieldLabel({ htmlFor, children, required = false, className = "" }) {
   return (
     <label
       htmlFor={htmlFor}
-      className={`block mb-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#011845] ${className}`}
+      className={`block mb-1.5 text-[13px] font-semibold text-[#162120] ${className}`}
     >
       {children}
       {required && <span className="ml-0.5 text-[#b91c1c]">*</span>}
@@ -16,9 +16,34 @@ export function FieldLabel({ htmlFor, children, required = false, className = ""
 export function FieldError({ children, className = "" }) {
   if (!children) return null;
   return (
-    <p role="alert" className={`mt-1 text-[12px] font-medium text-[#b91c1c] ${className}`}>
+    <p role="alert" className={`mt-1.5 text-[12.5px] font-medium text-[#b91c1c] ${className}`}>
       {children}
     </p>
+  );
+}
+
+export function Field({
+  label,
+  htmlFor,
+  required = false,
+  error,
+  hint,
+  children,
+  className = "",
+}) {
+  return (
+    <div className={className}>
+      {label && (
+        <FieldLabel htmlFor={htmlFor} required={required}>
+          {label}
+        </FieldLabel>
+      )}
+      {children}
+      {hint && !error && (
+        <p className="mt-1 text-[12px] text-[#62706e]">{hint}</p>
+      )}
+      <FieldError>{error}</FieldError>
+    </div>
   );
 }
 

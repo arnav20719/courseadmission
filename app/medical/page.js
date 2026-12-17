@@ -89,22 +89,22 @@ export default function MedicalPage() {
   };
 
   return (
-    <div className="bg-white">
-      <section className="subpage-hero-navy pt-14 pb-16 sm:pt-20 sm:pb-24 text-center text-white">
+    <div className="bg-[#faf7f2]">
+      <section className="teal-band-bg pt-14 pb-16 sm:pt-18 sm:pb-20 text-center text-white">
         <Container>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#7cc4ff]">
-            &lt; MBBS, BDS &amp; Healthcare · 2026 &gt;
+          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#fcd34d]">
+            MBBS, BDS &amp; Healthcare · 2026
           </p>
-          <h1 className="mx-auto mt-4 max-w-[780px] font-[var(--font-display)] text-[clamp(2.25rem,4.5vw,3.75rem)] font-medium leading-[1.08] tracking-[-0.025em]">
-            Medical Colleges in India
+          <h1 className="mx-auto mt-3 max-w-[780px] font-[var(--font-display)] text-[clamp(2.15rem,4.3vw,3.4rem)] font-semibold leading-[1.08] tracking-[-0.025em]">
+            Medical colleges in India.
           </h1>
-          <p className="mx-auto mt-4 max-w-[600px] text-[15px] sm:text-[17px] text-white/85">
+          <p className="mx-auto mt-4 max-w-[600px] text-[15px] sm:text-[17px] text-white/90">
             Discover {filteredColleges.length} medical, nursing, pharmacy,
             dental, and AYUSH colleges eligible for Bihar Student Credit Card &amp; admissions support.
           </p>
           <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-            <Button href="/counselling" variant="primary" size="lg">
-              Free Counseling
+            <Button href="/counselling" variant="accent" size="lg">
+              Free Counselling
             </Button>
             <Button href="/neet-2026" variant="light" size="lg">
               NEET 2026 Guide
@@ -113,18 +113,18 @@ export default function MedicalPage() {
         </Container>
       </section>
 
-      <Container className="-mt-10 relative z-10">
-        <div className="grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-y-0 sm:divide-x divide-[#e4e4e4] border border-[#e4e4e4] bg-white">
+      <Container className="-mt-8 relative z-10">
+        <div className="grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-y-0 sm:divide-x divide-[#e3ddd1] rounded-xl border border-[#e3ddd1] bg-white shadow-[0_8px_24px_rgba(8,46,43,0.06)]">
           {[
             { title: "AIIMS & Govt Seats", desc: "Top public medical colleges admitted through NEET UG." },
             { title: "Allied Healthcare", desc: "Includes BDS, BAMS, B.Sc Nursing, and Pharmacy programs." },
             { title: "Cutoff & Counselling", desc: "Free support for state quota and All India counseling." },
           ].map((item) => (
             <div key={item.title} className="p-6 text-left">
-              <h2 className="font-[var(--font-display)] text-[18px] font-semibold text-[#011845]">
+              <h2 className="font-[var(--font-display)] text-[18px] font-semibold text-[#162120]">
                 {item.title}
               </h2>
-              <p className="mt-1.5 text-[13px] text-[#52525c]">{item.desc}</p>
+              <p className="mt-1.5 text-[13.5px] text-[#4b5856]">{item.desc}</p>
             </div>
           ))}
         </div>
@@ -182,8 +182,8 @@ export default function MedicalPage() {
           {loading ? (
             <CollegeGridSkeleton count={9} />
           ) : paginatedColleges.length === 0 ? (
-            <div className="border border-[#e4e4e4] bg-[#fafaf9] p-12 text-center">
-              <p className="text-[15px] text-[#52525c]">
+            <div className="rounded-xl border border-[#e3ddd1] bg-white p-12 text-center">
+              <p className="text-[15px] text-[#4b5856]">
                 No medical colleges matched your search.
               </p>
               <Button href="/colleges" variant="primary" className="mt-5">
@@ -196,25 +196,25 @@ export default function MedicalPage() {
                 <Link
                   key={college.id || college.slug}
                   href={`/bihar-college/${college.slug}`}
-                  className="group flex flex-col justify-between border border-[#e4e4e4] bg-white p-6 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[#004ce5]"
+                  className="group flex flex-col justify-between rounded-xl border border-[#e3ddd1] bg-white p-6 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[#0f5c56]"
                 >
                   <div>
                     <Badge tone="success">
                       <BuildingIcon size={12} />
                       {college["Institute Type"] || "Medical"}
                     </Badge>
-                    <h3 className="mt-4 font-[var(--font-display)] text-[19px] font-semibold text-[#011845] group-hover:text-[#004ce5] transition-colors">
+                    <h3 className="mt-4 font-[var(--font-display)] text-[19px] font-semibold text-[#162120] group-hover:text-[#0f5c56] transition-colors">
                       {college["College Name"]}
                     </h3>
-                    <p className="mt-3 flex items-center gap-2 text-[13px] text-[#52525c]">
-                      <MapPinIcon size={14} className="shrink-0 text-[#004ce5]" />
+                    <p className="mt-3 flex items-center gap-2 text-[13px] text-[#4b5856]">
+                      <MapPinIcon size={14} className="shrink-0 text-[#0f5c56]" />
                       <span>
                         {college["District Name"] ? `${college["District Name"]}, ` : ""}
                         {college.State || "India"}
                       </span>
                     </p>
                   </div>
-                  <div className="mt-5 flex items-center justify-between border-t border-[#e4e4e4] pt-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#011845] group-hover:text-[#004ce5]">
+                  <div className="mt-5 flex items-center justify-between border-t border-[#e3ddd1] pt-4 text-[13px] font-semibold text-[#0f5c56]">
                     <span>View Details</span>
                     <ArrowRightIcon size={14} />
                   </div>
@@ -234,7 +234,7 @@ export default function MedicalPage() {
               >
                 <ChevronLeftIcon size={15} /> Previous
               </Button>
-              <span className="inline-flex min-h-[44px] items-center bg-[#011845] px-5 text-[13px] font-semibold text-white">
+              <span className="inline-flex min-h-[44px] items-center rounded-lg bg-[#082e2b] px-5 text-[13px] font-semibold text-white">
                 Page {safePage} of {totalPages}
               </span>
               <Button

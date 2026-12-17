@@ -4,6 +4,10 @@
 const nextConfig = {
   // Enable standalone output for better Vercel deployment
   output: 'standalone',
+
+  turbopack: {
+    root: __dirname,
+  },
   
   // Image optimization
   images: {

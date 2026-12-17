@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SITE } from "@/lib/site";
 import { Button, Input, Textarea, FieldLabel } from "./ui";
 import { CheckCircleIcon, ArrowRightIcon } from "./ui/Icons";
 
@@ -10,9 +11,20 @@ export default function AdmissionForm({ collegeName }) {
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    const cleanName = name.trim();
+    if (cleanName.length < 3 || cleanName.length > 50 || !/^[a-zA-Z\s.'-]+$/.test(cleanName)) {
+      setError("Please enter a valid full name (3–50 letters).");
+      return;
+    }
+    if (!/^\d{10}$/.test(phone)) {
+      setError("Please enter a valid 10-digit mobile number.");
+      return;
+    }
     setLoading(true);
 
     try {
@@ -20,9 +32,9 @@ export default function AdmissionForm({ collegeName }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name,
+          name: cleanName,
           phone,
-          message: `${message} - College: ${collegeName}`,
+          message: `${message ? `${message} - ` : ""}College: ${collegeName}`,
         }),
       });
 
@@ -32,10 +44,10 @@ export default function AdmissionForm({ collegeName }) {
         setPhone("");
         setMessage("");
       } else {
-        alert("Submission failed. Please try again.");
+        setError("Submission failed. Please try again.");
       }
     } catch {
-      alert("Network error. Please try again.");
+      setError("Network error. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -45,12 +57,12 @@ export default function AdmissionForm({ collegeName }) {
     return (
       <div
         role="status"
-        className="border border-[#bbf7d0] bg-[#dcfce7] p-6 text-center text-[#006624]"
+        className="rounded-xl border border-[#bbf7d0] bg-[#dcfce7] p-6 text-center text-[#166534]"
       >
         <CheckCircleIcon size={30} className="mx-auto mb-2" />
         <h3 className="text-[16px] font-semibold">Thank you!</h3>
         <p className="mt-1 text-[13px] text-[#14532d]">
-          We&apos;ll contact you within 24 hours.
+          Our counsellor will contact you {SITE.callbackPromise}.
         </p>
       </div>
     );
@@ -79,10 +91,12 @@ export default function AdmissionForm({ collegeName }) {
         <Input
           id="af-phone"
           type="tel"
+          inputMode="numeric"
+          maxLength={10}
           value={phone}
-          onChange={(e) => setPhone(e.target.value)}
+          onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
           required
-          placeholder="Enter your mobile number"
+          placeholder="10-digit mobile number"
         />
       </div>
 
@@ -96,6 +110,12 @@ export default function AdmissionForm({ collegeName }) {
           placeholder="Any specific questions?"
         />
       </div>
+
+      {error && (
+        <p role="alert" className="text-[13px] font-medium text-[#b91c1c]">
+          {error}
+        </p>
+      )}
 
       <Button type="submit" disabled={loading} variant="primary" size="lg" fullWidth>
         {loading ? "Submitting..." : "Submit Inquiry"}

@@ -55,13 +55,13 @@ export default function AskQuestionPage() {
   if (submitted) {
     return (
       <Container size="narrow" className="py-20 text-center">
-        <div className="border border-[#bbf7d0] bg-[#dcfce7] p-10">
-          <CheckCircleIcon size={40} className="mx-auto text-[#006624]" />
-          <h1 className="mt-4 font-[var(--font-display)] text-[26px] font-semibold text-[#011845]">
-            Question Submitted Successfully!
+        <div className="rounded-xl border border-[#bbf7d0] bg-[#dcfce7] p-10">
+          <CheckCircleIcon size={40} className="mx-auto text-[#166534]" />
+          <h1 className="mt-4 font-[var(--font-display)] text-[26px] font-semibold text-[#162120]">
+            Question submitted successfully.
           </h1>
           <p className="mt-2 text-[14px] text-[#14532d]">
-            Our counselor will answer your question within 24 hours.
+            Our counsellor will answer your question within 24 hours.
           </p>
           <Button href="/" variant="primary" className="mt-6">
             Back to Home
@@ -72,19 +72,19 @@ export default function AskQuestionPage() {
   }
 
   return (
-    <div className="bg-white py-12 sm:py-16">
+    <div className="bg-[#faf7f2] py-12 sm:py-16">
       <Container size="narrow">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#004ce5] hover:text-[#003bb3]">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0f5c56] hover:underline">
           <ChevronLeftIcon size={15} /> Back to Home
         </Link>
-        <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.6vw,2.75rem)] font-medium text-[#011845]">
-          Ask a Question
+        <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.6vw,2.75rem)] font-semibold text-[#162120]">
+          Ask a question.
         </h1>
-        <p className="mt-2 text-[15px] text-[#52525c]">
-          Get expert answers to your admission, cutoff, scholarship, and college-related questions.
+        <p className="mt-2 text-[15px] text-[#4b5856]">
+          Get clear answers to your admission, cutoff, scholarship, and college-related questions.
         </p>
 
-        <Card className="mt-8 border-t-4 border-t-[#004ce5]" padding="p-6 sm:p-8">
+        <Card className="mt-8 border-t-4 border-t-[#0f5c56]" padding="p-6 sm:p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <FieldLabel htmlFor="aq-name" required>Your Full Name</FieldLabel>
