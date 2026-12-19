@@ -237,25 +237,25 @@ export default function UniversalPopup() {
       subtitle={`Takes 10 seconds — unlock fees, cutoffs & complete details for ${collegeName}.`}
       maxWidth="max-w-[500px]"
     >
-      <div className="mb-5 flex flex-wrap gap-2 rounded-lg border border-[#b7ddd6] bg-[#e4f2ef] px-3 py-2 text-[12px] font-medium text-[#082e2b]">
+      <div className="mb-5 flex flex-wrap gap-2 rounded-[6px] border border-[#cbd5e1] bg-[#f8fafc] px-3 py-2 text-[12px] font-medium text-[#0f172a]">
         <span className="inline-flex items-center gap-1">
           <CheckCircleIcon size={13} className="text-[#166534]" />
-          100% Free Counseling
+          Free Counselling
         </span>
-        <span className="text-[#62706e]">•</span>
+        <span className="text-[#64748b]">·</span>
         <span className="inline-flex items-center gap-1">
           <CheckCircleIcon size={13} className="text-[#166534]" />
-          Instant Unlock
+          Instant Access
         </span>
-        <span className="text-[#62706e]">•</span>
-        <span>Zero Spam</span>
+        <span className="text-[#64748b]">·</span>
+        <span>No Spam</span>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {errors.form && (
           <div
             role="alert"
-            className="border border-[#fecaca] bg-[#fee2e2] px-3.5 py-2.5 text-[13px] font-medium text-[#b91c1c]"
+            className="rounded-[6px] border border-[#fecaca] bg-[#fef2f2] px-3.5 py-2.5 text-[13px] font-medium text-[#b91c1c]"
           >
             {errors.form}
           </div>
@@ -267,7 +267,7 @@ export default function UniversalPopup() {
               Full Name
             </FieldLabel>
             {isNameValid && (
-              <span className="mb-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#006624]">
+              <span className="mb-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#166534]">
                 <CheckCircleIcon size={12} /> Ready
               </span>
             )}
@@ -293,8 +293,8 @@ export default function UniversalPopup() {
               10-Digit Mobile Number
             </FieldLabel>
             <span
-              className={`mb-1.5 text-[11px] font-semibold ${
-                isPhoneValid ? "text-[#006624]" : "text-[#73737c]"
+              className={`mb-1.5 font-mono-num text-[11px] font-semibold ${
+                isPhoneValid ? "text-[#166534]" : "text-[#475569]"
               }`}
             >
               {formData.phone.length}/10 digits
@@ -325,10 +325,10 @@ export default function UniversalPopup() {
                   key={option.value}
                   type="button"
                   onClick={() => handleCourseSelect(option.value)}
-                  className={`min-h-[40px] rounded-lg border px-2.5 py-2 text-left text-[12.5px] font-medium transition-colors cursor-pointer ${
+                  className={`min-h-[44px] rounded-[6px] border px-2.5 py-2 text-left text-[12.5px] font-medium transition-colors cursor-pointer ${
                     selected
-                      ? "border-[#0f5c56] bg-[#0f5c56] text-white"
-                      : "border-[#cbc3b3] bg-white text-[#162120] hover:border-[#0f5c56] hover:bg-[#e4f2ef]"
+                      ? "border-[#1d4ed8] bg-[#1d4ed8] text-white"
+                      : "border-[#cbd5e1] bg-white text-[#0f172a] hover:border-[#0f172a] hover:bg-[#f8fafc]"
                   }`}
                 >
                   {option.label}
@@ -345,8 +345,8 @@ export default function UniversalPopup() {
           {!loading && <ArrowRightIcon size={15} />}
         </Button>
 
-        <p className="flex items-center justify-center gap-1.5 text-[12px] text-[#616161]">
-          <ShieldIcon size={14} className="text-[#006624]" />
+        <p className="flex items-center justify-center gap-1.5 text-[12px] text-[#475569]">
+          <ShieldIcon size={14} className="text-[#166534]" />
           We respect your privacy. Only verified admission support.
         </p>
       </form>

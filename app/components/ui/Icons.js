@@ -7,10 +7,9 @@ export function BrandMark({ className = "w-8 h-8" }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="8" fill="#0F5C56" />
-      <path d="M16 7L26 12L16 17L6 12L16 7Z" fill="#FFFFFF" />
-      <path d="M10 15.5V21C10 22.8 12.7 24.5 16 24.5C19.3 24.5 22 22.8 22 21V15.5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="25" cy="18.5" r="2.2" fill="#F59E0B" />
+      <rect width="32" height="32" rx="6" fill="#0F172A" />
+      <rect x="7" y="8" width="4" height="16" fill="#1D4ED8" />
+      <path d="M14 10H24V13H17V19H24V22H14V10Z" fill="#FFFFFF" />
     </svg>
   );
 }
@@ -21,9 +20,9 @@ const iconBase = (size, className) => ({
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.75,
-  strokeLinecap: "square",
-  strokeLinejoin: "miter",
+  strokeWidth: 1.5,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
   className,
   "aria-hidden": true,
 });
@@ -112,7 +111,7 @@ export function BuildingIcon({ size = 16, className = "" }) {
     <svg {...iconBase(size, className)}>
       <path d="M4 21V5l8-3 8 3v16" />
       <path d="M9 21v-5h6v5" />
-      <path d="M9 9h.01M15 9h.01M9 13h.01M15 13h.01" strokeWidth="2.2" />
+      <path d="M9 9h.01M15 9h.01M9 13h.01M15 13h.01" strokeWidth="2" />
     </svg>
   );
 }
@@ -146,7 +145,7 @@ export function PhoneIcon({ size = 16, className = "" }) {
 export function MailIcon({ size = 16, className = "" }) {
   return (
     <svg {...iconBase(size, className)}>
-      <rect x="2" y="4" width="20" height="16" />
+      <rect x="2" y="4" width="20" height="16" rx="1" />
       <path d="m22 6-10 7L2 6" />
     </svg>
   );
@@ -160,7 +159,7 @@ export function MessageIcon({ size = 20, className = "" }) {
   );
 }
 
-export function WhatsAppIcon({ size = 22, className = "" }) {
+export function WhatsAppIcon({ size = 20, className = "" }) {
   return (
     <svg
       width={size}
@@ -235,7 +234,7 @@ export function BarChartIcon({ size = 18, className = "" }) {
 export function SparkIcon({ size = 18, className = "" }) {
   return (
     <svg {...iconBase(size, className)}>
-      <path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" />
+      <path d="M12 3v3M12 18v3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M3 12h3M18 12h3M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
     </svg>
   );
 }
@@ -269,7 +268,7 @@ export function ExternalLinkIcon({ size = 14, className = "" }) {
 export function LockIcon({ size = 14, className = "" }) {
   return (
     <svg {...iconBase(size, className)}>
-      <rect x="4" y="11" width="16" height="10" />
+      <rect x="4" y="11" width="16" height="10" rx="1" />
       <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </svg>
   );
@@ -304,20 +303,10 @@ export function StethoscopeIcon({ size = 18, className = "" }) {
   );
 }
 
-export function CpuIcon({ size = 18, className = "" }) {
-  return (
-    <svg {...iconBase(size, className)}>
-      <rect x="4" y="4" width="16" height="16" />
-      <rect x="9" y="9" width="6" height="6" />
-      <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
-    </svg>
-  );
-}
-
 export function BriefcaseIcon({ size = 18, className = "" }) {
   return (
     <svg {...iconBase(size, className)}>
-      <rect x="2" y="7" width="20" height="14" />
+      <rect x="2" y="7" width="20" height="14" rx="1" />
       <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
       <path d="M2 13h20" />
     </svg>
@@ -338,7 +327,7 @@ export function ScaleIcon({ size = 18, className = "" }) {
 export function WalletIcon({ size = 18, className = "" }) {
   return (
     <svg {...iconBase(size, className)}>
-      <rect x="2" y="5" width="20" height="15" />
+      <rect x="2" y="5" width="20" height="15" rx="1" />
       <path d="M16 12h4v3h-4z" />
       <path d="M2 9h20" />
     </svg>
@@ -369,6 +358,16 @@ export function CodeIcon({ size = 18, className = "" }) {
       <path d="m8 6-6 6 6 6" />
       <path d="m16 6 6 6-6 6" />
       <path d="m14 4-4 16" />
+    </svg>
+  );
+}
+
+export function CpuIcon({ size = 18, className = "" }) {
+  return (
+    <svg {...iconBase(size, className)}>
+      <rect x="4" y="4" width="16" height="16" rx="1" />
+      <rect x="9" y="9" width="6" height="6" />
+      <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
     </svg>
   );
 }

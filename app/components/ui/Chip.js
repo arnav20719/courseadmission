@@ -5,22 +5,22 @@ export default function Chip({
   active = false,
   href,
   onClick,
-  tone = "paper",
+  tone = "light",
   className = "",
   type = "button",
   ...props
 }) {
   const baseCls =
-    "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer";
+    "inline-flex min-h-[38px] items-center gap-1.5 rounded-[6px] border px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer";
 
   const stateCls =
     tone === "dark"
       ? active
-        ? "border-[#fcd34d] bg-[#d97706] text-white"
-        : "border-white/25 bg-white/10 text-white hover:bg-white/20"
+        ? "border-[#3b82f6] bg-[#1d4ed8] text-white"
+        : "border-white/25 bg-white/5 text-white hover:bg-white/15 hover:border-white/40"
       : active
-      ? "border-[#0f5c56] bg-[#0f5c56] text-white"
-      : "border-[#cbc3b3] bg-white text-[#162120] hover:border-[#0f5c56] hover:bg-[#e4f2ef] hover:text-[#082e2b]";
+      ? "border-[#0f172a] bg-[#0f172a] text-white"
+      : "border-[#cbd5e1] bg-white text-[#0f172a] hover:border-[#0f172a] hover:bg-[#f8fafc]";
 
   const classes = `${baseCls} ${stateCls} ${className}`;
 
@@ -33,7 +33,13 @@ export default function Chip({
   }
 
   return (
-    <button type={type} onClick={onClick} className={classes} {...props}>
+    <button
+      type={type}
+      onClick={onClick}
+      aria-pressed={typeof onClick === "function" ? active : undefined}
+      className={classes}
+      {...props}
+    >
       {children}
     </button>
   );

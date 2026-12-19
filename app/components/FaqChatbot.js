@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { SITE, STREAMS } from "@/lib/site";
+import { formatCollegeName, resolveDisplayCode } from "@/lib/format-college-name";
 import {
-  MessageIcon,
   CloseIcon,
   SendIcon,
   WhatsAppIcon,
@@ -15,14 +15,24 @@ import {
 } from "./ui/Icons";
 
 const QUICK_PROMPTS = [
-  { label: "B.Tech in Bihar (BSCC)", query: "Best B.Tech engineering colleges in Bihar under BSCC" },
-  { label: "Govt Medical in Delhi", query: "Government medical MBBS colleges in Delhi" },
-  { label: "BCA in Patna", query: "BCA computer application colleges in Patna" },
-  { label: "BSCC Documents", query: "Documents required for Bihar Credit Card" },
+  { label: "B.Tech Bihar", query: "Best B.Tech engineering colleges in Bihar under BSCC" },
+  { label: "Govt Medical", query: "Government medical MBBS colleges in Delhi" },
+  { label: "BCA Patna", query: "BCA computer application colleges in Patna" },
+  { label: "BSCC Docs", query: "Documents required for Bihar Credit Card" },
 ];
 
-export default function FaqChatbot() {
-  const [isOpen, setIsOpen] = useState(false);
+export default function FaqChatbot({
+  isOpen: controlledOpen,
+  onClose,
+  hideLauncher = false,
+}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const closeChat = useCallback(() => {
+    if (onClose) onClose();
+    else setInternalOpen(false);
+  }, [onClose]);
+
   const [hasInitialized, setHasInitialized] = useState(false);
   const [showFinder, setShowFinder] = useState(true);
   const [states, setStates] = useState([]);
@@ -42,9 +52,7 @@ export default function FaqChatbot() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
-  // Trigger automatic AI-tool first response as soon as student visits/opens the chatbot
-  const handleOpenChatbot = () => {
-    setIsOpen(true);
+  const initializeAdvisor = useCallback(() => {
     if (hasInitialized) return;
     setHasInitialized(true);
     setLoading(true);
@@ -61,10 +69,10 @@ export default function FaqChatbot() {
             isToolIntro: true,
             content:
               data?.greeting ||
-              "Hi! I'm your CourseAdmission AI Advisor. Fill in your quick details below or ask me to suggest verified colleges across India.",
+              "Hi. Search indexed Indian colleges by stream, state, marks, or BSCC eligibility.",
             subHint:
               data?.promptHint ||
-              "Pick your stream & state or type marks/city to get instant matched colleges.",
+              "Pick a stream and state below, or type a city and course query.",
           },
         ]);
       })
@@ -74,12 +82,28 @@ export default function FaqChatbot() {
             role: "assistant",
             isToolIntro: true,
             content:
-              "Hi! I'm your CourseAdmission AI Advisor. Fill in your details below or ask about any stream, state, fees, or Bihar Student Credit Card colleges.",
+              "Ask about any stream, state, entrance exam, or Bihar Student Credit Card eligible college.",
           },
         ]);
       })
       .finally(() => setLoading(false));
-  };
+  }, [hasInitialized]);
+
+  useEffect(() => {
+    if (isOpen && !hasInitialized) {
+      const raf = requestAnimationFrame(() => initializeAdvisor());
+      return () => cancelAnimationFrame(raf);
+    }
+  }, [isOpen, hasInitialized, initializeAdvisor]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") closeChat();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, closeChat]);
 
   const sendMessage = async (overrideText) => {
     const query = (typeof overrideText === "string" ? overrideText : input).trim();
@@ -117,7 +141,7 @@ export default function FaqChatbot() {
         {
           role: "assistant",
           content:
-            "Unable to fetch college matches right now. You can chat directly with our counsellor on WhatsApp below.",
+            "Unable to fetch college matches right now. You can message our counsellor on WhatsApp below.",
           showWhatsapp: true,
         },
       ]);
@@ -136,7 +160,10 @@ export default function FaqChatbot() {
       finder.bsccOnly ? " · BSCC Eligible" : ""
     }`;
 
-    setMessages((prev) => [...prev, { role: "user", content: `Suggest colleges: ${summaryLabel}` }]);
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", content: `Suggest colleges: ${summaryLabel}` },
+    ]);
     setLoading(true);
 
     try {
@@ -156,7 +183,7 @@ export default function FaqChatbot() {
         ...prev,
         {
           role: "assistant",
-          content: data?.summary || "Here are matching colleges for your profile:",
+          content: data?.summary || "Matching colleges for your profile:",
           colleges: Array.isArray(data?.colleges) ? data.colleges : [],
         },
       ]);
@@ -174,92 +201,77 @@ export default function FaqChatbot() {
     }
   };
 
+  if (!isOpen && hideLauncher) return null;
+
   return (
     <>
-      {/* Animated "Small Dance" Chatbot Launcher above StickyCallBar */}
-      {!isOpen && (
-        <div className="fixed bottom-[64px] right-4 z-[60] flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleOpenChatbot}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#fcd34d] bg-[#082e2b] px-3.5 py-2 text-[12.5px] font-semibold text-white shadow-[0_10px_26px_rgba(8,46,43,0.22)] cursor-pointer hover:bg-[#0f5c56] transition-colors"
-          >
-            <SparkIcon size={13} className="text-[#fcd34d]" />
-            <span>AI College Finder</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleOpenChatbot}
-            aria-label="Open AI Admission Assistant"
-            className="animate-bot-dance relative flex h-13 w-13 items-center justify-center rounded-full bg-[#0f5c56] text-white shadow-[0_10px_26px_rgba(8,46,43,0.28)] cursor-pointer border-2 border-[#fcd34d] hover:bg-[#0b4641] transition-colors"
-          >
-            <MessageIcon size={22} />
-            <span
-              aria-hidden="true"
-              className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#d97706] ring-2 ring-[#faf7f2]"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-white" />
-            </span>
-          </button>
-        </div>
+      {!isOpen && !hideLauncher && (
+        <button
+          type="button"
+          onClick={() => {
+            setInternalOpen(true);
+            initializeAdvisor();
+          }}
+          aria-label="Open AI College Finder"
+          className="fixed bottom-6 right-6 z-[70] inline-flex min-h-[44px] items-center gap-2 rounded-[6px] border border-[#0f172a] bg-[#0f172a] px-4 text-[13.5px] font-semibold text-white shadow-[0_8px_24px_rgba(15,23,42,0.16)] cursor-pointer hover:bg-[#1e293b]"
+        >
+          <SparkIcon size={15} className="text-[#3b82f6]" />
+          <span>AI College Finder</span>
+        </button>
       )}
 
-      {/* AI Help Center Chatbot Window */}
       {isOpen && (
         <div
           role="dialog"
-          aria-label="CourseAdmission AI Advisor"
-          className="animate-slide-up fixed bottom-[58px] right-3 sm:right-4 z-[105] flex w-[calc(100vw-24px)] max-w-[410px] h-[min(600px,calc(100vh-110px))] flex-col overflow-hidden rounded-2xl border border-[#e3ddd1] bg-white shadow-[0_20px_48px_rgba(8,46,43,0.24)]"
+          aria-label="CourseAdmission AI College Finder"
+          className="animate-slide-up fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] right-4 sm:right-6 z-[105] flex w-[calc(100vw-32px)] max-w-[420px] h-[min(600px,calc(100vh-96px))] flex-col overflow-hidden rounded-[6px] border border-[#cbd5e1] bg-white shadow-[0_12px_32px_rgba(15,23,42,0.18)]"
         >
           {/* Header */}
-          <div className="flex shrink-0 items-center justify-between bg-[#082e2b] px-4 py-3 text-white">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0f5c56] text-[#fcd34d]">
-                <SparkIcon size={16} />
-              </span>
-              <div>
-                <strong className="block font-[var(--font-display)] text-[15px] font-semibold">
-                  AI College Advisor
+          <div className="flex shrink-0 items-center justify-between bg-[#0f172a] px-4 py-3 text-white">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <SparkIcon size={16} className="shrink-0 text-[#3b82f6]" />
+              <div className="min-w-0">
+                <strong className="block font-display text-[14.5px] font-bold truncate">
+                  AI College Finder
                 </strong>
-                <p className="text-[11px] text-[#fcd34d]">
-                  Free Instant Matching · Help Center
+                <p className="font-mono-num text-[11px] text-[#cbd5e1]">
+                  AISHE &amp; BSCC Dataset Search
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2 shrink-0">
               <Link
                 href="/help-center"
-                onClick={() => setIsOpen(false)}
-                className="rounded-md border border-white/25 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-white/10 transition-colors"
+                onClick={closeChat}
+                className="rounded-[6px] border border-white/25 px-2.5 py-1.5 text-[11.5px] font-semibold text-white hover:bg-white/10 transition-colors"
               >
                 Full View
               </Link>
               <button
                 type="button"
-                onClick={() => setIsOpen(false)}
+                onClick={closeChat}
                 aria-label="Close chat"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 text-white cursor-pointer hover:bg-white/10"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-white/25 text-white cursor-pointer hover:bg-white/10"
               >
                 <CloseIcon size={15} />
               </button>
             </div>
           </div>
 
-          {/* Collapsible Inline Student Details Mini-Form */}
-          <div className="shrink-0 border-b border-[#e3ddd1] bg-[#f3ede2]/70 px-3.5 py-2.5">
+          {/* Collapsible Mini-Form */}
+          <div className="shrink-0 border-b border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-2.5">
             <button
               type="button"
+              aria-expanded={showFinder}
               onClick={() => setShowFinder((v) => !v)}
-              className="flex w-full items-center justify-between text-[12.5px] font-semibold text-[#082e2b] cursor-pointer"
+              className="flex w-full min-h-[32px] items-center justify-between text-[12.5px] font-semibold text-[#0f172a] cursor-pointer"
             >
-              <span className="inline-flex items-center gap-1.5">
-                <SparkIcon size={13} className="text-[#0f5c56]" />
-                Quick College Details Form
-              </span>
+              <span>Quick Filter Form</span>
               <ChevronDownIcon
                 size={14}
-                className={`transition-transform ${showFinder ? "rotate-180" : ""}`}
+                className={`transition-transform duration-[160ms] ${
+                  showFinder ? "rotate-180" : ""
+                }`}
               />
             </button>
 
@@ -270,7 +282,7 @@ export default function FaqChatbot() {
                     aria-label="Select stream"
                     value={finder.stream}
                     onChange={(e) => setFinder({ ...finder, stream: e.target.value })}
-                    className="h-[36px] rounded-lg border border-[#cbc3b3] bg-white px-2.5 text-[12.5px] text-[#162120]"
+                    className="h-[40px] rounded-[6px] border border-[#cbd5e1] bg-white px-2.5 text-[12.5px] text-[#0f172a]"
                   >
                     <option value="">All Streams</option>
                     {STREAMS.map((st) => (
@@ -283,7 +295,7 @@ export default function FaqChatbot() {
                     aria-label="Select state"
                     value={finder.state}
                     onChange={(e) => setFinder({ ...finder, state: e.target.value })}
-                    className="h-[36px] rounded-lg border border-[#cbc3b3] bg-white px-2.5 text-[12.5px] text-[#162120]"
+                    className="h-[40px] rounded-[6px] border border-[#cbd5e1] bg-white px-2.5 text-[12.5px] text-[#0f172a]"
                   >
                     <option value="">All India</option>
                     {(states.length
@@ -300,28 +312,29 @@ export default function FaqChatbot() {
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
-                    placeholder="12th % (e.g. 75%)"
+                    aria-label="12th percentage marks"
+                    placeholder="12th % (e.g. 75)"
                     value={finder.marks}
                     onChange={(e) => setFinder({ ...finder, marks: e.target.value })}
-                    className="h-[36px] w-[115px] rounded-lg border border-[#cbc3b3] bg-white px-2.5 text-[12.5px] text-[#162120] placeholder:text-[#62706e]"
+                    className="h-[40px] w-[120px] rounded-[6px] border border-[#cbd5e1] bg-white px-2.5 text-[12.5px] text-[#0f172a] placeholder:text-[#64748b]"
                   />
-                  <label className="flex flex-1 items-center gap-1.5 text-[11.5px] font-medium text-[#162120] cursor-pointer">
+                  <label className="flex flex-1 items-center gap-1.5 text-[12px] font-medium text-[#0f172a] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={finder.bsccOnly}
                       onChange={(e) =>
                         setFinder({ ...finder, bsccOnly: e.target.checked })
                       }
-                      className="h-3.5 w-3.5 accent-[#0f5c56]"
+                      className="h-4 w-4 accent-[#1d4ed8]"
                     />
-                    <span>BSCC Loan</span>
+                    <span>BSCC Only</span>
                   </label>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="h-[36px] rounded-lg bg-[#0f5c56] px-3 text-[12px] font-semibold text-white cursor-pointer hover:bg-[#0b4641] whitespace-nowrap"
+                    className="h-[40px] rounded-[6px] bg-[#1d4ed8] px-3.5 text-[12.5px] font-semibold text-white cursor-pointer hover:bg-[#1e40af] whitespace-nowrap"
                   >
-                    Suggest
+                    Find
                   </button>
                 </div>
               </form>
@@ -329,7 +342,7 @@ export default function FaqChatbot() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto bg-[#faf7f2] p-3.5 space-y-3">
+          <div className="flex-1 overflow-y-auto bg-white p-3.5 space-y-3">
             {messages.map((msg, idx) => (
               <div key={idx} className="space-y-2">
                 <div
@@ -338,93 +351,105 @@ export default function FaqChatbot() {
                   }`}
                 >
                   <div
-                    className={`max-w-[88%] rounded-xl px-3.5 py-2.5 text-[13px] leading-[1.5] whitespace-pre-line break-words ${
+                    className={`max-w-[88%] rounded-[6px] px-3.5 py-2.5 text-[13px] leading-[1.55] whitespace-pre-line break-words ${
                       msg.role === "user"
-                        ? "bg-[#0f5c56] text-white"
-                        : "bg-white border border-[#e3ddd1] text-[#162120]"
+                        ? "bg-[#0f172a] text-white"
+                        : "bg-[#f8fafc] border border-[#e2e8f0] text-[#0f172a]"
                     }`}
                   >
                     {msg.content}
                     {msg.subHint && (
-                      <p className="mt-1.5 text-[12px] text-[#4b5856]">{msg.subHint}</p>
+                      <p className="mt-1.5 text-[12px] text-[#475569]">{msg.subHint}</p>
                     )}
                   </div>
                 </div>
 
-                {/* Real Recommended College Cards Inside Chat */}
                 {Array.isArray(msg.colleges) && msg.colleges.length > 0 && (
-                  <div className="space-y-2 pl-1">
+                  <div className="space-y-2">
                     {msg.colleges.map((c) => {
                       const cardKey = `${idx}-${c.slug}`;
                       const isExpanded = expandedCardKey === cardKey;
+                      const formatted = formatCollegeName(c.name);
+                      const displayCode = resolveDisplayCode(
+                        formatted.code,
+                        c.bsccCode,
+                        c.aisheCode
+                      );
                       return (
                         <div
                           key={cardKey}
-                          className="rounded-xl border border-[#b7ddd6] bg-white p-3 text-[12.5px] shadow-[0_2px_8px_rgba(8,46,43,0.04)]"
+                          className="rounded-[6px] border border-[#e2e8f0] bg-white p-3 text-[12.5px]"
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <p className="font-semibold text-[#162120] leading-[1.3]">
-                                {c.name}
-                              </p>
-                              <p className="mt-1 flex items-center gap-1 text-[11.5px] text-[#4b5856]">
-                                <MapPinIcon size={12} className="shrink-0 text-[#0f5c56]" />
+                          <div className="min-w-0">
+                            {displayCode && (
+                              <span className="font-mono-num text-[10.5px] font-medium text-[#475569]">
+                                CODE: {displayCode}
+                              </span>
+                            )}
+                            <p
+                              title={formatted.name}
+                              className="mt-0.5 font-semibold text-[#0f172a] leading-[1.35] break-words line-clamp-2"
+                            >
+                              {formatted.name}
+                            </p>
+                            <p className="mt-1 flex items-center gap-1 text-[11.5px] text-[#475569]">
+                              <MapPinIcon size={12} className="shrink-0 text-[#475569]" />
+                              <span className="truncate">
                                 {c.city ? `${c.city}, ` : ""}
                                 {c.state} · {c.type}
                                 {c.bsccEligible ? " · BSCC" : ""}
-                              </p>
-                            </div>
+                              </span>
+                            </p>
                           </div>
 
-                          <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#e3ddd1] pt-2">
+                          <div className="mt-2 flex items-center justify-between gap-2 border-t border-[#e2e8f0] pt-2">
                             <button
                               type="button"
+                              aria-expanded={isExpanded}
                               onClick={() =>
                                 setExpandedCardKey(isExpanded ? null : cardKey)
                               }
-                              className="text-[11.5px] font-semibold text-[#0f5c56] hover:underline cursor-pointer"
+                              className="text-[11.5px] font-semibold text-[#0f172a] hover:text-[#1d4ed8] cursor-pointer"
                             >
                               {isExpanded ? "Hide details" : "Quick details"}
                             </button>
                             <Link
                               href={c.detailUrl}
-                              onClick={() => setIsOpen(false)}
-                              className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#d97706] hover:underline"
+                              onClick={closeChat}
+                              className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#1d4ed8] hover:underline"
                             >
-                              Open page <ArrowRightIcon size={11} />
+                              View details <ArrowRightIcon size={11} />
                             </Link>
                           </div>
 
                           {isExpanded && (
-                            <div className="mt-2 space-y-1 rounded-lg bg-[#faf7f2] p-2.5 text-[11.5px] text-[#4b5856]">
-                              {c.aisheCode && (
-                                <p>
-                                  <strong className="text-[#162120]">Code:</strong> {c.aisheCode}
-                                  {c.bsccCode ? ` / BSCC ${c.bsccCode}` : ""}
-                                </p>
-                              )}
+                            <div className="mt-2 space-y-1 rounded-[6px] bg-[#f8fafc] border border-[#e2e8f0] p-2.5 text-[11.5px] text-[#475569]">
                               {c.affiliatingUniversity && (
                                 <p>
-                                  <strong className="text-[#162120]">University:</strong>{" "}
-                                  {c.affiliatingUniversity}
+                                  <strong className="text-[#0f172a]">University:</strong>{" "}
+                                  {formatCollegeName(c.affiliatingUniversity).name}
                                 </p>
                               )}
                               {c.naacGrade && (
                                 <p>
-                                  <strong className="text-[#162120]">NAAC:</strong> Grade{" "}
-                                  {c.naacGrade}
-                                  {c.naacCgpa ? ` (${c.naacCgpa} CGPA)` : ""}
+                                  <strong className="text-[#0f172a]">NAAC:</strong>{" "}
+                                  <span className="font-mono-num">
+                                    {c.naacGrade}
+                                    {c.naacCgpa ? ` (${c.naacCgpa})` : ""}
+                                  </span>
                                 </p>
                               )}
                               {c.fees_ug_inr && (
                                 <p>
-                                  <strong className="text-[#162120]">Est. Fees:</strong> ₹
-                                  {c.fees_ug_inr.toLocaleString()}/year
+                                  <strong className="text-[#0f172a]">Fees:</strong>{" "}
+                                  <span className="font-mono-num">
+                                    ₹{c.fees_ug_inr.toLocaleString("en-IN")}/yr
+                                  </span>
                                 </p>
                               )}
                               {c.email && (
                                 <p className="break-all">
-                                  <strong className="text-[#162120]">Email:</strong> {c.email}
+                                  <strong className="text-[#0f172a]">Email:</strong> {c.email}
                                 </p>
                               )}
                             </div>
@@ -434,10 +459,10 @@ export default function FaqChatbot() {
                     })}
                     <Link
                       href="/help-center"
-                      onClick={() => setIsOpen(false)}
-                      className="inline-flex items-center gap-1 px-1 text-[12px] font-semibold text-[#0f5c56] hover:underline"
+                      onClick={closeChat}
+                      className="inline-flex items-center gap-1 px-1 text-[12px] font-semibold text-[#1d4ed8] hover:underline"
                     >
-                      Open full AI Help Center for more filters &amp; shortlist →
+                      Open full AI Help Center →
                     </Link>
                   </div>
                 )}
@@ -450,10 +475,10 @@ export default function FaqChatbot() {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#16a34a] px-3.5 text-[12px] font-semibold text-white hover:bg-[#15803d] transition-colors"
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-[6px] bg-[#166534] px-3.5 text-[12px] font-semibold text-white hover:bg-[#14532d] transition-colors"
                     >
                       <WhatsAppIcon size={15} />
-                      Chat with Counsellor on WhatsApp
+                      Chat on WhatsApp
                     </a>
                   </div>
                 )}
@@ -462,9 +487,9 @@ export default function FaqChatbot() {
 
             {loading && (
               <div className="flex justify-start">
-                <div className="inline-flex items-center gap-2 rounded-xl border border-[#e3ddd1] bg-white px-3.5 py-2.5 text-[12.5px] text-[#0f5c56]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#0f5c56] animate-pulse" />
-                  <span>Finding verified colleges...</span>
+                <div className="inline-flex items-center gap-2 rounded-[6px] border border-[#e2e8f0] bg-[#f8fafc] px-3.5 py-2.5 text-[12.5px] text-[#0f172a]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1d4ed8] animate-pulse" />
+                  <span>Searching records...</span>
                 </div>
               </div>
             )}
@@ -472,13 +497,13 @@ export default function FaqChatbot() {
           </div>
 
           {/* Quick Prompt Chips */}
-          <div className="flex shrink-0 gap-1.5 overflow-x-auto no-scrollbar border-t border-[#e3ddd1] bg-white px-3 py-2">
+          <div className="flex shrink-0 gap-1.5 overflow-x-auto no-scrollbar border-t border-[#e2e8f0] bg-[#f8fafc] px-3 py-2">
             {QUICK_PROMPTS.map((btn) => (
               <button
                 key={btn.label}
                 type="button"
                 onClick={() => sendMessage(btn.query)}
-                className="shrink-0 min-h-[32px] rounded-full border border-[#b7ddd6] bg-[#e4f2ef] px-3 text-[11px] font-semibold text-[#0b4641] cursor-pointer hover:bg-[#0f5c56] hover:border-[#0f5c56] hover:text-white transition-colors"
+                className="shrink-0 min-h-[32px] rounded-[6px] border border-[#cbd5e1] bg-white px-2.5 text-[11px] font-semibold text-[#0f172a] cursor-pointer hover:border-[#1d4ed8] hover:text-[#1d4ed8] transition-colors"
               >
                 {btn.label}
               </button>
@@ -491,21 +516,21 @@ export default function FaqChatbot() {
               e.preventDefault();
               sendMessage();
             }}
-            className="flex shrink-0 items-center gap-2 border-t border-[#e3ddd1] bg-white p-3"
+            className="flex shrink-0 items-center gap-2 border-t border-[#e2e8f0] bg-white p-3"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask by course, city, marks, or BSCC..."
-              aria-label="Ask AI Advisor"
-              className="flex-1 min-h-[40px] rounded-lg border border-[#cbc3b3] px-3 text-[13.5px] text-[#162120] placeholder:text-[#62706e] focus:border-[#0f5c56] focus:outline-none"
+              aria-label="Ask AI College Finder"
+              className="flex-1 min-h-[44px] rounded-[6px] border border-[#cbd5e1] px-3 text-[13.5px] text-[#0f172a] placeholder:text-[#64748b] focus:border-[#1d4ed8] focus:outline-none"
             />
             <button
               type="submit"
               disabled={loading}
               aria-label="Send message"
-              className="inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg bg-[#0f5c56] text-white cursor-pointer hover:bg-[#0b4641] disabled:bg-[#cbc3b3]"
+              className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[6px] bg-[#1d4ed8] text-white cursor-pointer hover:bg-[#1e40af] disabled:bg-[#cbd5e1]"
             >
               <SendIcon size={15} />
             </button>

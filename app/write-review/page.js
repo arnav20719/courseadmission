@@ -4,14 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   Container,
-  Card,
   Button,
   Input,
   Select,
   Textarea,
   FieldLabel,
 } from "../components/ui";
-import { ChevronLeftIcon, CheckCircleIcon, ArrowRightIcon } from "../components/ui/Icons";
+import { CheckCircleIcon, ArrowRightIcon } from "../components/ui/Icons";
 
 export default function WriteReviewPage() {
   const [formData, setFormData] = useState({
@@ -54,56 +53,80 @@ export default function WriteReviewPage() {
 
   if (submitted) {
     return (
-      <Container size="narrow" className="py-20 text-center">
-        <div className="rounded-xl border border-[#bbf7d0] bg-[#dcfce7] p-10">
-          <CheckCircleIcon size={40} className="mx-auto text-[#166534]" />
-          <h1 className="mt-4 font-[var(--font-display)] text-[26px] font-semibold text-[#162120]">
-            Thank you for your review.
-          </h1>
-          <p className="mt-2 text-[14px] text-[#14532d]">
-            Your review will help other students make informed decisions.
-          </p>
-          <Button href="/" variant="primary" className="mt-6">
-            Back to Home
-          </Button>
-        </div>
-      </Container>
+      <div className="bg-[#f8fafc] py-20">
+        <Container size="narrow" className="text-center">
+          <div className="rounded-[6px] border border-[#bbf7d0] bg-[#f0fdf4] p-10">
+            <CheckCircleIcon size={36} className="mx-auto text-[#166534]" />
+            <h1 className="mt-4 font-display text-[26px] font-extrabold text-[#0f172a]">
+              Thank you for your review.
+            </h1>
+            <p className="mt-2 text-[14.5px] text-[#166534]">
+              Your submission helps incoming students evaluate colleges.
+            </p>
+            <Button href="/" variant="primary" className="mt-6">
+              Back to Home
+            </Button>
+          </div>
+        </Container>
+      </div>
     );
   }
 
   return (
-    <div className="bg-[#faf7f2] py-12 sm:py-16">
+    <div className="bg-[#f8fafc] py-12 sm:py-16">
       <Container size="narrow">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0f5c56] hover:underline">
-          <ChevronLeftIcon size={15} /> Back to Home
-        </Link>
-        <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.6vw,2.75rem)] font-semibold text-[#162120]">
+        <nav aria-label="Breadcrumb" className="text-[12.5px] text-[#475569]">
+          <ol className="flex items-center gap-2">
+            <li>
+              <Link href="/" className="hover:text-[#1d4ed8]">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li className="font-semibold text-[#0f172a]">Write a Review</li>
+          </ol>
+        </nav>
+
+        <h1 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold text-[#0f172a]">
           Write a college review.
         </h1>
-        <p className="mt-2 text-[15px] text-[#4b5856]">
-          Share your campus experience to help incoming students evaluate academics, placements, and infrastructure.
+        <p className="mt-2 text-[15px] text-[#475569]">
+          Share factual notes on faculty, fees, hostels, and placements.
         </p>
 
-        <Card className="mt-8 border-t-4 border-t-[#0f5c56]" padding="p-6 sm:p-8">
-          <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="mt-8 overflow-hidden rounded-[6px] border border-[#cbd5e1] bg-white">
+          <div className="bg-[#0f172a] px-6 py-4 text-white">
+            <h2 className="font-display text-[17px] font-bold text-white">
+              Review details
+            </h2>
+          </div>
+          <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
             <div>
-              <FieldLabel htmlFor="wr-name" required>Your Name</FieldLabel>
+              <FieldLabel htmlFor="wr-name" required>
+                Your name
+              </FieldLabel>
               <Input id="wr-name" type="text" name="name" required value={formData.name} onChange={handleChange} placeholder="Enter your full name" />
             </div>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <FieldLabel htmlFor="wr-college" required>College Name</FieldLabel>
+                <FieldLabel htmlFor="wr-college" required>
+                  College name
+                </FieldLabel>
                 <Input id="wr-college" type="text" name="college" required value={formData.college} onChange={handleChange} placeholder="Enter college name" />
               </div>
               <div>
-                <FieldLabel htmlFor="wr-course" required>Course Studied</FieldLabel>
-                <Input id="wr-course" type="text" name="course" required value={formData.course} onChange={handleChange} placeholder="Enter your course name" />
+                <FieldLabel htmlFor="wr-course" required>
+                  Course studied
+                </FieldLabel>
+                <Input id="wr-course" type="text" name="course" required value={formData.course} onChange={handleChange} placeholder="e.g. B.Tech CSE" />
               </div>
             </div>
             <div>
-              <FieldLabel htmlFor="wr-rating" required>Rating (out of 5)</FieldLabel>
+              <FieldLabel htmlFor="wr-rating" required>
+                Rating (out of 5)
+              </FieldLabel>
               <Select id="wr-rating" name="rating" required value={formData.rating} onChange={handleChange}>
-                <option value="">Select Rating</option>
+                <option value="">Select rating</option>
                 <option value="5">5 / 5 — Excellent</option>
                 <option value="4">4 / 5 — Very Good</option>
                 <option value="3">3 / 5 — Good</option>
@@ -112,15 +135,17 @@ export default function WriteReviewPage() {
               </Select>
             </div>
             <div>
-              <FieldLabel htmlFor="wr-review" required>Your Review</FieldLabel>
-              <Textarea id="wr-review" name="review" required rows={6} value={formData.review} onChange={handleChange} placeholder="Share your experience about academics, placement, faculty, infrastructure..." />
+              <FieldLabel htmlFor="wr-review" required>
+                Your review
+              </FieldLabel>
+              <Textarea id="wr-review" name="review" required rows={6} value={formData.review} onChange={handleChange} placeholder="Academics, placements, faculty, hostel, fees..." />
             </div>
             <Button type="submit" disabled={loading} variant="primary" size="lg" fullWidth>
-              {loading ? "Submitting..." : "Submit Review"}
+              {loading ? "Submitting..." : "Submit review"}
               {!loading && <ArrowRightIcon size={15} />}
             </Button>
           </form>
-        </Card>
+        </div>
       </Container>
     </div>
   );

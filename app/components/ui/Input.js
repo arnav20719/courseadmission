@@ -1,11 +1,11 @@
 const baseField =
-  "w-full min-h-[44px] px-3.5 py-2.5 bg-white text-[#162120] text-[15px] placeholder:text-[#62706e] border border-[#cbc3b3] rounded-lg transition-colors duration-150 focus:outline-none focus:border-[#0f5c56] focus:ring-2 focus:ring-[#0f5c56]/15 disabled:bg-[#f3ede2] disabled:text-[#62706e]";
+  "w-full min-h-[44px] px-3.5 py-2.5 bg-white text-[#0f172a] text-[14.5px] placeholder:text-[#64748b] border border-[#cbd5e1] rounded-[6px] transition-colors duration-[160ms] ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#1d4ed8]/15 disabled:bg-[#f8fafc] disabled:text-[#64748b]";
 
 export function FieldLabel({ htmlFor, children, required = false, className = "" }) {
   return (
     <label
       htmlFor={htmlFor}
-      className={`block mb-1.5 text-[13px] font-semibold text-[#162120] ${className}`}
+      className={`block mb-1.5 text-[13px] font-semibold text-[#0f172a] ${className}`}
     >
       {children}
       {required && <span className="ml-0.5 text-[#b91c1c]">*</span>}
@@ -40,7 +40,7 @@ export function Field({
       )}
       {children}
       {hint && !error && (
-        <p className="mt-1 text-[12px] text-[#62706e]">{hint}</p>
+        <p className="mt-1 text-[12px] text-[#475569]">{hint}</p>
       )}
       <FieldError>{error}</FieldError>
     </div>

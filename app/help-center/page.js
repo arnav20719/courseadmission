@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { SITE, STREAMS } from "@/lib/site";
+import { formatCollegeName, resolveDisplayCode } from "@/lib/format-college-name";
 import {
   Container,
   Card,
@@ -17,7 +18,6 @@ import {
 import {
   SparkIcon,
   MapPinIcon,
-  BuildingIcon,
   ArrowRightIcon,
   CheckCircleIcon,
   SendIcon,
@@ -47,7 +47,7 @@ const BUDGETS = [
 
 export default function HelpCenterPage() {
   const [states, setStates] = useState([]);
-  const [stats, setStats] = useState({ totalColleges: 58425, totalBscc: 4238, totalStates: 36 });
+  const [stats, setStats] = useState({ totalColleges: null, totalBscc: null, totalStates: null });
 
   const [profile, setProfile] = useState({
     stream: "Engineering",
@@ -66,12 +66,10 @@ export default function HelpCenterPage() {
   const [expandedSlug, setExpandedSlug] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
 
-  // Inline follow-up AI chat
   const [chatInput, setChatInput] = useState("");
   const [chatBusy, setChatBusy] = useState(false);
   const [chatLog, setChatLog] = useState([]);
 
-  // Save shortlist callback form
   const [leadName, setLeadName] = useState("");
   const [leadPhone, setLeadPhone] = useState("");
   const [leadBusy, setLeadBusy] = useState(false);
@@ -87,9 +85,9 @@ export default function HelpCenterPage() {
         if (!active) return;
         if (data?.stats) {
           setStats({
-            totalColleges: data.stats.totalColleges || 58425,
-            totalBscc: data.stats.totalBscc || 4238,
-            totalStates: data.stats.totalStates || 36,
+            totalColleges: data.stats.totalColleges ?? null,
+            totalBscc: data.stats.totalBscc ?? null,
+            totalStates: data.stats.totalStates ?? null,
           });
           setStates(data.stats.states || []);
         }
@@ -132,10 +130,7 @@ export default function HelpCenterPage() {
       const res = await fetch("/api/ai-advisor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: "profile",
-          profile: active,
-        }),
+        body: JSON.stringify({ mode: "profile", profile: active }),
       });
       const data = await res.json();
       if (res.ok && data?.ok) {
@@ -169,27 +164,19 @@ export default function HelpCenterPage() {
       const res = await fetch("/api/ai-advisor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: "chat",
-          message: q,
-          profile,
-        }),
+        body: JSON.stringify({ mode: "chat", message: q, profile }),
       });
       const data = await res.json();
       if (res.ok) {
         setChatLog((prev) => [
           ...prev,
-          {
-            role: "assistant",
-            text: data.reply,
-            colleges: data.colleges || [],
-          },
+          { role: "assistant", text: data.reply, colleges: data.colleges || [] },
         ]);
       }
     } catch {
       setChatLog((prev) => [
         ...prev,
-        { role: "assistant", text: "Could not reach the local advisor. Please try again." },
+        { role: "assistant", text: "Could not reach the advisor. Please try again." },
       ]);
     } finally {
       setChatBusy(false);
@@ -237,7 +224,7 @@ export default function HelpCenterPage() {
 
     const shortlistedNames = (recommendation?.colleges || [])
       .slice(0, 3)
-      .map((c) => c.name)
+      .map((c) => formatCollegeName(c.name).name)
       .join(", ");
 
     try {
@@ -266,49 +253,56 @@ export default function HelpCenterPage() {
   };
 
   return (
-    <div className="bg-[#faf7f2]">
-      {/* Hero Banner */}
-      <section className="teal-band-bg py-12 sm:py-16 text-white">
+    <div className="bg-white">
+      <section className="bg-[#0f172a] py-12 md:py-16 text-white border-b border-white/10">
         <Container>
-          <div className="max-w-[780px] space-y-4">
-            <Badge tone="marigold">
-              <SparkIcon size={13} />
-              Free AI Help Center · Zero API Key Required
-            </Badge>
-            <h1 className="font-[var(--font-display)] text-[clamp(2rem,4vw,3.1rem)] font-semibold leading-[1.1]">
-              Fill your details. Get matched college suggestions instantly.
+          <div className="max-w-[760px] space-y-4">
+            <span className="eyebrow-dark">AI Help Center · Dataset Matcher</span>
+            <h1 className="font-display text-[clamp(2rem,4vw,3rem)] font-extrabold leading-[1.08] text-white">
+              Match colleges to your{" "}
+              <span className="headline-italic-dark">profile.</span>
             </h1>
-            <p className="text-[15.5px] sm:text-[17px] leading-[1.6] text-white/85">
-              Our offline AI advisor searches all{" "}
-              <strong>{stats.totalColleges.toLocaleString()}+</strong> colleges and{" "}
-              <strong>{stats.totalBscc.toLocaleString()}</strong> Bihar Student
-              Credit Card institutions across{" "}
-              <strong>{stats.totalStates}</strong> states &amp; UTs—giving real
-              codes, NAAC grades, university details, and course previews.
+            <p className="text-[15.5px] leading-[1.6] text-[#cbd5e1]">
+              Search{" "}
+              <span className="font-mono-num font-semibold text-white">
+                {stats.totalColleges != null
+                  ? stats.totalColleges.toLocaleString("en-IN")
+                  : "indexed"}
+              </span>{" "}
+              institutions and{" "}
+              <span className="font-mono-num font-semibold text-white">
+                {stats.totalBscc != null
+                  ? stats.totalBscc.toLocaleString("en-IN")
+                  : "listed"}
+              </span>{" "}
+              BSCC records across{" "}
+              <span className="font-mono-num font-semibold text-white">
+                {stats.totalStates != null ? stats.totalStates : "Indian"}
+              </span>{" "}
+              states and UTs—returning real codes, NAAC tags, and affiliations.
             </p>
           </div>
         </Container>
       </section>
 
-      {/* Main Split: Profile Intake + Live Recommendations */}
-      <section className="py-10 sm:py-14">
+      <section className="bg-[#f8fafc] py-10 sm:py-14">
         <Container>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-            {/* Left Form */}
+            {/* Left Intake Card */}
             <div className="lg:col-span-5 lg:sticky lg:top-[84px] space-y-6">
-              <Card className="border-t-4 border-t-[#0f5c56]">
-                <form onSubmit={handleProfileSubmit} className="space-y-5">
-                  <div>
-                    <p className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0f5c56]">
-                      Student Details
-                    </p>
-                    <h2 className="mt-1 font-[var(--font-display)] text-[22px] font-semibold text-[#162120]">
-                      Tell us what you are looking for.
-                    </h2>
-                  </div>
+              <div className="overflow-hidden rounded-[6px] border border-[#cbd5e1] bg-white">
+                <div className="bg-[#0f172a] px-5 py-4 text-white">
+                  <p className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.08em] text-[#93c5fd]">
+                    Student profile
+                  </p>
+                  <h2 className="mt-1 font-display text-[18px] font-bold text-white">
+                    Filter matching colleges
+                  </h2>
+                </div>
 
+                <form onSubmit={handleProfileSubmit} className="p-5 space-y-5">
                   <div>
-                    <FieldLabel required>Preferred Stream</FieldLabel>
+                    <FieldLabel required>Preferred stream</FieldLabel>
                     <div className="flex flex-wrap gap-2">
                       {STREAMS.map((st) => (
                         <Chip
@@ -332,7 +326,7 @@ export default function HelpCenterPage() {
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <FieldLabel htmlFor="hc-state">Preferred State</FieldLabel>
+                      <FieldLabel htmlFor="hc-state">Preferred state</FieldLabel>
                       <Select
                         id="hc-state"
                         value={profile.state}
@@ -340,7 +334,9 @@ export default function HelpCenterPage() {
                           setProfile((prev) => ({ ...prev, state: e.target.value }))
                         }
                       >
-                        <option value="">All India ({states.length || 36} states)</option>
+                        <option value="">
+                          All India ({states.length || stats.totalStates || "—"})
+                        </option>
                         {states.map((st) => (
                           <option key={st} value={st}>
                             {st}
@@ -350,11 +346,11 @@ export default function HelpCenterPage() {
                     </div>
 
                     <div>
-                      <FieldLabel htmlFor="hc-city">City / District (Optional)</FieldLabel>
+                      <FieldLabel htmlFor="hc-city">City / district</FieldLabel>
                       <Input
                         id="hc-city"
                         type="text"
-                        placeholder="e.g. Patna, Delhi, Pune"
+                        placeholder="e.g. Patna, Delhi"
                         value={profile.city}
                         onChange={(e) =>
                           setProfile((prev) => ({ ...prev, city: e.target.value }))
@@ -365,20 +361,21 @@ export default function HelpCenterPage() {
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <FieldLabel htmlFor="hc-marks">12th Marks (%) / Score</FieldLabel>
+                      <FieldLabel htmlFor="hc-marks">12th marks (%)</FieldLabel>
                       <Input
                         id="hc-marks"
                         type="text"
-                        placeholder="e.g. 78%"
+                        placeholder="e.g. 78"
                         value={profile.marks}
                         onChange={(e) =>
                           setProfile((prev) => ({ ...prev, marks: e.target.value }))
                         }
+                        className="font-mono-num"
                       />
                     </div>
 
                     <div>
-                      <FieldLabel htmlFor="hc-exam">Entrance Exam</FieldLabel>
+                      <FieldLabel htmlFor="hc-exam">Entrance exam</FieldLabel>
                       <Select
                         id="hc-exam"
                         value={profile.exam}
@@ -397,7 +394,7 @@ export default function HelpCenterPage() {
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <FieldLabel htmlFor="hc-type">College Ownership</FieldLabel>
+                      <FieldLabel htmlFor="hc-type">Ownership</FieldLabel>
                       <Select
                         id="hc-type"
                         value={profile.collegeType}
@@ -412,7 +409,7 @@ export default function HelpCenterPage() {
                     </div>
 
                     <div>
-                      <FieldLabel htmlFor="hc-budget">Annual Fee Budget</FieldLabel>
+                      <FieldLabel htmlFor="hc-budget">Annual budget</FieldLabel>
                       <Select
                         id="hc-budget"
                         value={profile.budget}
@@ -429,83 +426,97 @@ export default function HelpCenterPage() {
                     </div>
                   </div>
 
-                  <div className="space-y-2.5 rounded-xl border border-[#e3ddd1] bg-[#faf7f2] p-3.5 text-[13.5px]">
-                    <label className="flex items-center gap-2.5 cursor-pointer font-medium text-[#162120]">
+                  <div className="space-y-2.5 rounded-[6px] border border-[#e2e8f0] bg-[#f8fafc] p-3.5 text-[13.5px]">
+                    <label className="flex items-center gap-2.5 cursor-pointer font-medium text-[#0f172a]">
                       <input
                         type="checkbox"
                         checked={profile.bsccOnly}
                         onChange={(e) =>
                           setProfile((prev) => ({ ...prev, bsccOnly: e.target.checked }))
                         }
-                        className="h-4 w-4 accent-[#0f5c56]"
+                        className="h-4 w-4 accent-[#1d4ed8]"
                       />
-                      <span>Bihar Student Credit Card (BSCC ₹4L) eligible only</span>
+                      <span>BSCC eligible records only</span>
                     </label>
-                    <label className="flex items-center gap-2.5 cursor-pointer text-[#4b5856]">
+                    <label className="flex items-center gap-2.5 cursor-pointer text-[#475569]">
                       <input
                         type="checkbox"
                         checked={profile.naacOnly}
                         onChange={(e) =>
                           setProfile((prev) => ({ ...prev, naacOnly: e.target.checked }))
                         }
-                        className="h-4 w-4 accent-[#0f5c56]"
+                        className="h-4 w-4 accent-[#1d4ed8]"
                       />
-                      <span>Prioritize NAAC accredited institutions</span>
+                      <span>Prioritize NAAC accredited records</span>
                     </label>
                   </div>
 
                   <Button type="submit" disabled={loading} variant="primary" size="lg" fullWidth>
-                    <SparkIcon size={16} />
-                    {loading ? "Matching Colleges..." : "Suggest Matching Colleges"}
-                    {!loading && <ArrowRightIcon size={15} />}
+                    <SparkIcon size={15} />
+                    {loading ? "Matching..." : "Suggest matching colleges"}
                   </Button>
                 </form>
-              </Card>
+              </div>
 
-              {/* Save Shortlist & Request Callback */}
-              <Card tone="ice">
-                <h3 className="font-[var(--font-display)] text-[19px] font-semibold text-[#082e2b]">
-                  Want a counsellor to verify fees &amp; cutoffs for these colleges?
+              {/* Save shortlist callback */}
+              <Card tone="white">
+                <h3 className="font-display text-[17px] font-bold text-[#0f172a]">
+                  Save this shortlist for a counsellor call
                 </h3>
                 {leadDone ? (
-                  <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#bbf7d0] bg-[#dcfce7] p-3 text-[13.5px] font-medium text-[#166534]">
-                    <CheckCircleIcon size={17} />
-                    <span>Saved! We will call you {SITE.callbackPromise}.</span>
+                  <div className="mt-3 flex items-center gap-2 rounded-[6px] border border-[#bbf7d0] bg-[#f0fdf4] p-3 text-[13.5px] font-medium text-[#166534]">
+                    <CheckCircleIcon size={16} />
+                    <span>Saved. Callback {SITE.callbackPromise}.</span>
                   </div>
                 ) : (
-                  <form onSubmit={handleLeadSave} className="mt-3 space-y-2.5">
-                    <Input
-                      type="text"
-                      placeholder="Your full name *"
-                      value={leadName}
-                      onChange={(e) => setLeadName(e.target.value)}
-                    />
-                    <Input
-                      type="tel"
-                      inputMode="numeric"
-                      maxLength={10}
-                      placeholder="10-digit mobile number *"
-                      value={leadPhone}
-                      onChange={(e) => setLeadPhone(e.target.value.replace(/\D/g, ""))}
-                    />
+                  <form onSubmit={handleLeadSave} className="mt-3.5 space-y-3">
+                    <div>
+                      <FieldLabel htmlFor="hc-lead-name" required>
+                        Full name
+                      </FieldLabel>
+                      <Input
+                        id="hc-lead-name"
+                        type="text"
+                        placeholder="Your full name"
+                        value={leadName}
+                        onChange={(e) => setLeadName(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <FieldLabel htmlFor="hc-lead-phone" required>
+                        Mobile number
+                      </FieldLabel>
+                      <Input
+                        id="hc-lead-phone"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        placeholder="10-digit mobile number"
+                        value={leadPhone}
+                        onChange={(e) => setLeadPhone(e.target.value.replace(/\D/g, ""))}
+                        className="font-mono-num"
+                      />
+                    </div>
                     {leadErr && (
-                      <p className="text-[12.5px] font-medium text-[#b91c1c]">{leadErr}</p>
+                      <p role="alert" className="text-[12.5px] font-medium text-[#b91c1c]">
+                        {leadErr}
+                      </p>
                     )}
-                    <Button type="submit" disabled={leadBusy} variant="primary" size="md" fullWidth>
+                    <Button type="submit" disabled={leadBusy} variant="secondary" size="md" fullWidth>
                       <PhoneIcon size={14} />
-                      {leadBusy ? "Saving..." : "Request Free Counsellor Callback"}
+                      {leadBusy ? "Saving..." : "Request callback"}
                     </Button>
                   </form>
                 )}
               </Card>
             </div>
 
-            {/* Right Column: AI Results + Expandable College Details + Interactive Follow-up */}
-            <div className="lg:col-span-7 space-y-6">
+            {/* Right Results & Follow-up */}
+            <div className="lg:col-span-7 space-y-6 min-w-0">
               {errorMsg && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-[#fecaca] bg-[#fee2e2] p-4 text-[14px] text-[#b91c1c]"
+                  className="rounded-[6px] border border-[#fecaca] bg-[#fef2f2] p-4 text-[14px] text-[#b91c1c]"
                 >
                   {errorMsg}
                 </div>
@@ -516,27 +527,23 @@ export default function HelpCenterPage() {
               ) : (
                 recommendation && (
                   <>
-                    {/* AI Advisor Assessment Card */}
-                    <Card tone="white" className="border-l-4 border-l-[#d97706]">
+                    <Card tone="white" className="border-l-[3px] border-l-[#1d4ed8]">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <Badge tone="teal">
-                          <SparkIcon size={12} />
-                          AI Advisor Assessment
-                        </Badge>
-                        <span className="text-[13px] font-semibold text-[#0f5c56]">
-                          {recommendation.totalMatched.toLocaleString()} matching institutions
+                        <Badge tone="cobalt">Advisor summary</Badge>
+                        <span className="font-mono-num text-[12.5px] font-semibold text-[#0f172a]">
+                          {recommendation.totalMatched.toLocaleString("en-IN")} matches
                         </span>
                       </div>
-                      <p className="mt-3 text-[15px] leading-[1.65] text-[#162120]">
+                      <p className="mt-3 text-[14.5px] leading-[1.6] text-[#0f172a]">
                         {recommendation.summary}
                       </p>
                       {Array.isArray(recommendation.nextSteps) && (
-                        <ul className="mt-4 space-y-1.5 border-t border-[#e3ddd1] pt-3.5 text-[13px] text-[#4b5856]">
+                        <ul className="mt-4 space-y-1.5 border-t border-[#e2e8f0] pt-3.5 text-[13px] text-[#475569]">
                           {recommendation.nextSteps.map((step) => (
                             <li key={step} className="flex items-start gap-2">
                               <CheckCircleIcon
                                 size={14}
-                                className="mt-0.5 shrink-0 text-[#0f5c56]"
+                                className="mt-0.5 shrink-0 text-[#166534]"
                               />
                               <span>{step}</span>
                             </li>
@@ -545,62 +552,73 @@ export default function HelpCenterPage() {
                       )}
                     </Card>
 
-                    {/* Suggested Colleges With Full Inline Details */}
                     <div className="space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="font-[var(--font-display)] text-[22px] font-semibold text-[#162120]">
-                          Recommended Colleges ({recommendation.colleges.length})
+                        <h2 className="font-display text-[20px] font-bold text-[#0f172a]">
+                          Matched institutions ({recommendation.colleges.length})
                         </h2>
                         <Link
                           href="/compare"
-                          className="text-[13px] font-semibold text-[#0f5c56] hover:underline"
+                          className="text-[13px] font-semibold text-[#1d4ed8] hover:underline"
                         >
-                          Open Compare Matrix →
+                          Open compare table →
                         </Link>
                       </div>
 
                       {recommendation.colleges.map((college, idx) => {
                         const isExpanded = expandedSlug === college.slug;
+                        const formatted = formatCollegeName(college.name);
+                        const displayCode = resolveDisplayCode(
+                          formatted.code,
+                          college.bsccCode,
+                          college.aisheCode
+                        );
+                        const isGov = String(college.type || "").toLowerCase().includes("gov");
+
                         return (
-                          <Card key={college.id || college.slug} className="space-y-4">
+                          <Card key={college.id || college.slug} className="space-y-4 min-w-0">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                              <div className="space-y-2">
+                              <div className="space-y-2 min-w-0">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-[var(--font-mono)] text-[12px] font-semibold text-[#62706e]">
-                                    #{idx + 1}
+                                  <span className="font-mono-num text-[11.5px] font-semibold text-[#475569]">
+                                    {String(idx + 1).padStart(2, "0")}
                                   </span>
-                                  <Badge
-                                    tone={
-                                      college.type?.toLowerCase().includes("gov")
-                                        ? "success"
-                                        : "teal"
-                                    }
-                                  >
-                                    <BuildingIcon size={12} />
+                                  <Badge tone={isGov ? "success" : "neutral"}>
                                     {college.type}
                                   </Badge>
+                                  {displayCode && (
+                                    <span className="font-mono-num text-[11px] text-[#475569]">
+                                      CODE: {displayCode}
+                                    </span>
+                                  )}
                                   {college.bsccEligible && (
-                                    <Badge tone="marigold">BSCC Eligible</Badge>
+                                    <Badge tone="amber">BSCC Eligible</Badge>
                                   )}
                                   {college.naacGrade && (
-                                    <Badge tone="teal">NAAC {college.naacGrade}</Badge>
+                                    <Badge tone="amber">
+                                      {college.naacGrade === "NAAC"
+                                        ? "NAAC Accredited"
+                                        : `NAAC ${college.naacGrade}`}
+                                    </Badge>
                                   )}
                                 </div>
 
-                                <h3 className="font-[var(--font-display)] text-[20px] font-semibold leading-[1.25] text-[#162120]">
-                                  {college.name}
+                                <h3
+                                  title={formatted.name}
+                                  className="font-display text-[18px] font-bold leading-[1.3] text-[#0f172a] break-words"
+                                >
+                                  {formatted.name}
                                 </h3>
 
-                                <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-[#4b5856]">
+                                <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[#475569]">
                                   <span className="inline-flex items-center gap-1.5">
-                                    <MapPinIcon size={14} className="text-[#0f5c56]" />
-                                    {college.city ? `${college.city}, ` : ""}
-                                    {college.state}
+                                    <MapPinIcon size={13} />
+                                    {[college.city, college.state].filter(Boolean).join(", ")}
                                   </span>
-                                  <span>Stream: {college.stream}</span>
+                                  <span>{college.stream}</span>
                                   {college.fees_ug_inr && (
-                                    <span className="font-semibold text-[#0f5c56]">
-                                      ₹{college.fees_ug_inr.toLocaleString()}/yr
+                                    <span className="font-mono-num font-semibold text-[#0f172a]">
+                                      ₹{college.fees_ug_inr.toLocaleString("en-IN")}/yr
                                     </span>
                                   )}
                                 </p>
@@ -610,11 +628,12 @@ export default function HelpCenterPage() {
                                 <Button
                                   variant="subtle"
                                   size="sm"
+                                  aria-expanded={isExpanded}
                                   onClick={() =>
                                     setExpandedSlug(isExpanded ? null : college.slug)
                                   }
                                 >
-                                  {isExpanded ? "Hide Details" : "College Details"}
+                                  {isExpanded ? "Hide details" : "Quick facts"}
                                   <ChevronDownIcon
                                     size={14}
                                     className={`transition-transform ${
@@ -623,111 +642,55 @@ export default function HelpCenterPage() {
                                   />
                                 </Button>
                                 <Button href={college.detailUrl} variant="primary" size="sm">
-                                  Full Page <ArrowRightIcon size={13} />
+                                  Full page <ArrowRightIcon size={13} />
                                 </Button>
                               </div>
                             </div>
 
-                            {college.matchReasons?.length > 0 && (
-                              <div className="flex flex-wrap gap-2 text-[12px]">
-                                {college.matchReasons.map((r) => (
-                                  <span
-                                    key={r}
-                                    className="rounded-md bg-[#faf7f2] border border-[#e3ddd1] px-2.5 py-1 text-[#4b5856]"
-                                  >
-                                    ✓ {r}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-
-                            {/* Expanded Complete College Details */}
                             {isExpanded && (
-                              <div className="rounded-xl border border-[#e3ddd1] bg-[#faf7f2] p-4 space-y-4 text-[13.5px]">
-                                {college.about && (
-                                  <p className="leading-[1.6] text-[#4b5856]">{college.about}</p>
-                                )}
-
+                              <div className="rounded-[6px] border border-[#e2e8f0] bg-[#f8fafc] p-4 space-y-4 text-[13.5px]">
                                 <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                  {college.aisheCode && (
-                                    <div>
-                                      <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#62706e]">
-                                        AISHE Code
-                                      </dt>
-                                      <dd className="font-medium text-[#162120]">
-                                        {college.aisheCode}
-                                      </dd>
-                                    </div>
-                                  )}
-                                  {college.bsccCode && (
-                                    <div>
-                                      <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#62706e]">
-                                        BSCC Code
-                                      </dt>
-                                      <dd className="font-medium text-[#162120]">
-                                        {college.bsccCode}
-                                      </dd>
-                                    </div>
-                                  )}
                                   {college.affiliatingUniversity && (
                                     <div className="sm:col-span-2">
-                                      <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#62706e]">
+                                      <dt className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.06em] text-[#475569]">
                                         Affiliating University
                                       </dt>
-                                      <dd className="font-medium text-[#162120]">
-                                        {college.affiliatingUniversity}
+                                      <dd className="mt-0.5 font-medium text-[#0f172a]">
+                                        {formatCollegeName(college.affiliatingUniversity).name}
                                       </dd>
                                     </div>
                                   )}
                                   {college.establishedYear && (
                                     <div>
-                                      <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#62706e]">
+                                      <dt className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.06em] text-[#475569]">
                                         Established
                                       </dt>
-                                      <dd className="font-medium text-[#162120]">
+                                      <dd className="mt-0.5 font-mono-num font-medium text-[#0f172a]">
                                         {college.establishedYear}
                                       </dd>
                                     </div>
                                   )}
                                   {college.pincode && (
                                     <div>
-                                      <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#62706e]">
+                                      <dt className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.06em] text-[#475569]">
                                         Pincode
                                       </dt>
-                                      <dd className="font-medium text-[#162120]">
+                                      <dd className="mt-0.5 font-mono-num font-medium text-[#0f172a]">
                                         {college.pincode}
                                       </dd>
                                     </div>
                                   )}
                                   {college.email && (
                                     <div className="sm:col-span-2">
-                                      <dt className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#62706e]">
+                                      <dt className="font-mono-num text-[11px] font-semibold uppercase tracking-[0.06em] text-[#475569]">
                                         Email
                                       </dt>
-                                      <dd className="font-medium text-[#162120] break-all">
+                                      <dd className="mt-0.5 text-[#0f172a] break-all">
                                         {college.email}
                                       </dd>
                                     </div>
                                   )}
                                 </dl>
-
-                                {college.courses?.length > 0 && (
-                                  <div>
-                                    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#62706e]">
-                                      Listed Programs
-                                    </p>
-                                    <div className="flex flex-wrap gap-1.5">
-                                      {college.courses.map((c, cIdx) => (
-                                        <span
-                                          key={cIdx}
-                                          className="rounded-md bg-white border border-[#e3ddd1] px-2.5 py-1 text-[12px] text-[#162120]"
-                                        >
-                                          {c.name}
-                                        </span>
-                                      ))}
-                                    </div>
-                                  </div>
-                                )}
 
                                 <div className="flex flex-wrap items-center gap-3 pt-1">
                                   <Button
@@ -743,9 +706,9 @@ export default function HelpCenterPage() {
                                       href={college.website}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#0f5c56] hover:underline"
+                                      className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#1d4ed8] hover:underline"
                                     >
-                                      Official Website <ExternalLinkIcon size={13} />
+                                      Official website <ExternalLinkIcon size={13} />
                                     </a>
                                   )}
                                 </div>
@@ -759,17 +722,18 @@ export default function HelpCenterPage() {
                 )
               )}
 
-              {/* Conversational Follow-up Advisor inside Help Center */}
-              <Card className="border-t-4 border-t-[#d97706]">
-                <h2 className="font-[var(--font-display)] text-[20px] font-semibold text-[#162120]">
-                  Ask the AI Advisor a follow-up question
+              {/* Follow-up Advisor Chat */}
+              <Card tone="white">
+                <h2 className="font-display text-[19px] font-bold text-[#0f172a]">
+                  Ask a follow-up question
                 </h2>
-                <p className="mt-1 text-[13.5px] text-[#4b5856]">
-                  Try: &ldquo;Show govt medical colleges in Maharashtra&rdquo;, &ldquo;BCA colleges in Patna under BSCC&rdquo;, or &ldquo;What documents are required for Bihar Credit Card?&rdquo;
+                <p className="mt-1 text-[13.5px] text-[#475569]">
+                  Example: &ldquo;Govt medical colleges in Maharashtra&rdquo;,
+                  &ldquo;BCA in Patna under BSCC&rdquo;, or &ldquo;BSCC document checklist&rdquo;.
                 </p>
 
                 {chatLog.length > 0 && (
-                  <div className="mt-4 max-h-[340px] overflow-y-auto space-y-3 rounded-xl border border-[#e3ddd1] bg-[#faf7f2] p-4">
+                  <div className="mt-4 max-h-[340px] overflow-y-auto space-y-3 rounded-[6px] border border-[#e2e8f0] bg-[#f8fafc] p-4">
                     {chatLog.map((entry, idx) => (
                       <div key={idx} className="space-y-2">
                         <div
@@ -778,10 +742,10 @@ export default function HelpCenterPage() {
                           }`}
                         >
                           <div
-                            className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-[13.5px] leading-[1.55] whitespace-pre-line ${
+                            className={`max-w-[85%] rounded-[6px] px-3.5 py-2.5 text-[13.5px] leading-[1.55] whitespace-pre-line ${
                               entry.role === "user"
-                                ? "bg-[#0f5c56] text-white"
-                                : "border border-[#e3ddd1] bg-white text-[#162120]"
+                                ? "bg-[#0f172a] text-white"
+                                : "border border-[#e2e8f0] bg-white text-[#0f172a]"
                             }`}
                           >
                             {entry.text}
@@ -789,23 +753,28 @@ export default function HelpCenterPage() {
                         </div>
 
                         {Array.isArray(entry.colleges) && entry.colleges.length > 0 && (
-                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 pl-1">
-                            {entry.colleges.map((c) => (
-                              <Link
-                                key={c.slug}
-                                href={c.detailUrl}
-                                className="rounded-lg border border-[#b7ddd6] bg-white p-3 hover:border-[#0f5c56] transition-colors"
-                              >
-                                <p className="font-semibold text-[13px] text-[#162120] line-clamp-1">
-                                  {c.name}
-                                </p>
-                                <p className="mt-0.5 text-[12px] text-[#4b5856]">
-                                  {c.city ? `${c.city}, ` : ""}
-                                  {c.state} · {c.type}
-                                  {c.bsccEligible ? " · BSCC" : ""}
-                                </p>
-                              </Link>
-                            ))}
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            {entry.colleges.map((c) => {
+                              const formatted = formatCollegeName(c.name);
+                              return (
+                                <Link
+                                  key={c.slug}
+                                  href={c.detailUrl}
+                                  className="rounded-[6px] border border-[#cbd5e1] bg-white p-3 hover:border-[#0f172a] transition-colors min-w-0"
+                                >
+                                  <p
+                                    title={formatted.name}
+                                    className="font-semibold text-[13px] text-[#0f172a] line-clamp-1 break-words"
+                                  >
+                                    {formatted.name}
+                                  </p>
+                                  <p className="mt-0.5 text-[12px] text-[#475569] truncate">
+                                    {[c.city, c.state].filter(Boolean).join(", ")} · {c.type}
+                                    {c.bsccEligible ? " · BSCC" : ""}
+                                  </p>
+                                </Link>
+                              );
+                            })}
                           </div>
                         )}
                       </div>
@@ -813,16 +782,17 @@ export default function HelpCenterPage() {
                   </div>
                 )}
 
-                <form onSubmit={handleChatAsk} className="mt-4 flex gap-2">
+                <form onSubmit={handleChatAsk} className="mt-4 flex flex-col sm:flex-row gap-2">
                   <Input
                     type="text"
-                    placeholder="Ask about colleges by city, marks, or BSCC..."
+                    aria-label="Follow-up question"
+                    placeholder="Ask by course, city, marks, or BSCC..."
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                   />
-                  <Button type="submit" disabled={chatBusy} variant="primary" size="md">
-                    <SendIcon size={15} />
-                    {chatBusy ? "Thinking..." : "Ask"}
+                  <Button type="submit" disabled={chatBusy} variant="primary" size="md" className="shrink-0">
+                    <SendIcon size={14} />
+                    {chatBusy ? "Searching..." : "Ask"}
                   </Button>
                 </form>
               </Card>

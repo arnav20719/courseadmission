@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { SITE } from "@/lib/site";
-import { Container, Card, Button, Badge } from "./components/ui";
+import { Container, Button } from "./components/ui";
 import { ArrowRightIcon } from "./components/ui/Icons";
 
 export default function ErrorPage({ error, reset }) {
@@ -11,25 +11,31 @@ export default function ErrorPage({ error, reset }) {
   }, [error]);
 
   return (
-    <div className="bg-[#faf7f2] py-20">
+    <div className="bg-[#f8fafc] py-20">
       <Container size="narrow">
-        <Card className="border-t-4 border-t-[#d97706] text-center" padding="p-8 sm:p-12">
-          <Badge tone="marigold">{SITE.name} · Temporary Issue</Badge>
-          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(1.75rem,3vw,2.4rem)] font-semibold text-[#162120]">
-            Something went wrong loading this page.
-          </h1>
-          <p className="mx-auto mt-3 max-w-[480px] text-[15px] text-[#4b5856]">
-            Please try again, or head back to the college directory while we restore the view.
-          </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button variant="primary" size="md" onClick={() => reset?.()}>
-              Try Again
-            </Button>
-            <Button href="/colleges" variant="secondary" size="md">
-              Browse Colleges <ArrowRightIcon size={14} />
-            </Button>
+        <div className="overflow-hidden rounded-[6px] border border-[#cbd5e1] bg-white">
+          <div className="bg-[#0f172a] px-6 py-4 text-white">
+            <span className="font-mono-num text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[#93c5fd]">
+              {SITE.name} · Error
+            </span>
           </div>
-        </Card>
+          <div className="p-8 sm:p-10 space-y-4">
+            <h1 className="font-display text-[clamp(1.65rem,3vw,2.2rem)] font-extrabold text-[#0f172a]">
+              This page failed to load.
+            </h1>
+            <p className="max-w-[480px] text-[15px] text-[#475569]">
+              Retry loading the view, or return to the college directory.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Button variant="primary" size="md" onClick={() => reset?.()}>
+                Try again
+              </Button>
+              <Button href="/colleges" variant="secondary" size="md">
+                Browse colleges <ArrowRightIcon size={14} />
+              </Button>
+            </div>
+          </div>
+        </div>
       </Container>
     </div>
   );

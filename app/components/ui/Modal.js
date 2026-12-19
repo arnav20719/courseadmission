@@ -43,7 +43,7 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#082e2b]/65 backdrop-blur-[3px] p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0f172a]/60 p-4"
       onClick={onClose}
       role="presentation"
     >
@@ -54,34 +54,32 @@ export default function Modal({
         aria-modal="true"
         aria-label={title || "Dialog"}
         onClick={(e) => e.stopPropagation()}
-        className={`animate-modal-in relative w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-2xl bg-[#faf7f2] border border-[#e3ddd1] border-t-4 border-t-[#0f5c56] shadow-[0_20px_48px_rgba(8,46,43,0.22)] focus:outline-none`}
+        className={`animate-modal-in relative w-full ${maxWidth} max-h-[90vh] overflow-y-auto rounded-[6px] bg-white border border-[#cbd5e1] shadow-[0_12px_32px_rgba(15,23,42,0.16)] focus:outline-none`}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close dialog"
-          className="absolute top-3.5 right-3.5 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#e3ddd1] bg-white text-[#162120] cursor-pointer transition-colors hover:border-[#0f5c56] hover:bg-[#e4f2ef]"
-        >
-          <CloseIcon size={18} />
-        </button>
-
-        <div className="p-6 sm:p-8">
-          {(title || subtitle) && (
-            <div className="mb-5 pr-10">
-              {title && (
-                <h2 className="font-[var(--font-display)] text-[22px] sm:text-[24px] font-semibold leading-[1.2] text-[#162120]">
-                  {title}
-                </h2>
-              )}
-              {subtitle && (
-                <p className="mt-1.5 text-[14px] leading-[1.55] text-[#4b5856]">
-                  {subtitle}
-                </p>
-              )}
-            </div>
-          )}
-          {children}
+        <div className="flex items-start justify-between gap-4 bg-[#0f172a] px-6 py-4 text-white">
+          <div className="min-w-0">
+            {title && (
+              <h2 className="font-display text-[19px] sm:text-[20px] font-bold leading-[1.2] text-white">
+                {title}
+              </h2>
+            )}
+            {subtitle && (
+              <p className="mt-1 text-[13px] leading-[1.45] text-[#cbd5e1]">
+                {subtitle}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-white/25 text-white cursor-pointer transition-colors hover:bg-white/10"
+          >
+            <CloseIcon size={16} />
+          </button>
         </div>
+
+        <div className="p-6">{children}</div>
       </div>
     </div>
   );

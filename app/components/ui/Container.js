@@ -1,5 +1,5 @@
 const WIDTHS = {
-  default: "max-w-[1280px]",
+  default: "max-w-7xl",
   wide: "max-w-[1440px]",
   narrow: "max-w-[820px]",
 };

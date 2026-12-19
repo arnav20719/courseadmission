@@ -1,41 +1,47 @@
-"use client";
-
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { Container, Card } from "../components/ui";
-import { ChevronLeftIcon } from "../components/ui/Icons";
+
+export const metadata = {
+  title: "Terms of Use",
+};
 
 const CLAUSES = [
-  { num: "01", title: "Acceptance of Terms", body: "By accessing and using this website, you agree to be bound by these Terms of Use." },
-  { num: "02", title: "Use of Information", body: "The information provided on this website is for general guidance purposes only. Always verify details from official college and exam websites before making decisions." },
-  { num: "03", title: "No Guarantee", body: "We do not guarantee admission to any college or success in any exam. Our services are limited to providing guidance and information." },
-  { num: "04", title: "User Responsibilities", body: "You agree to provide accurate information in all forms. Misuse of our contact forms or providing false information may result in blocking access." },
-  { num: "05", title: "Intellectual Property", body: `All content on this website, including text, graphics, logos, and code, is the property of ${SITE.tagline} and is protected by copyright laws.` },
-  { num: "06", title: "Limitation of Liability", body: `${SITE.tagline} is not liable for any loss or damage arising from your use of this website or reliance on any information provided.` },
-  { num: "07", title: "Changes to Terms", body: "We may update these terms at any time. Continued use of the website constitutes acceptance of the updated terms." },
-  { num: "08", title: "Contact Us", body: `For questions about these Terms, contact us at ${SITE.email} or call ${SITE.phone}.` },
+  { num: "01", title: "Acceptance of terms", body: "By accessing and using this website, you agree to these Terms of Use." },
+  { num: "02", title: "Informational purpose", body: "Listings, fee notes, exam dates, and BSCC records are provided for guidance only. Verify final figures on official college, NTA, and MNSSBY portals before applying or paying fees." },
+  { num: "03", title: "No admission guarantee", body: "We do not guarantee admission to any institution or any exam outcome. Our role is limited to information and counselling." },
+  { num: "04", title: "User responsibilities", body: "Submit accurate details in enquiry forms. Abuse of forms or automated misuse may result in blocked access." },
+  { num: "05", title: "Intellectual property", body: `Site text, interface code, and branding belong to ${SITE.tagline}. Public datasets remain subject to their respective source attributions.` },
+  { num: "06", title: "Limitation of liability", body: `${SITE.tagline} is not liable for loss or damage arising from reliance on third-party fee or schedule changes.` },
+  { num: "07", title: "Updates", body: "We may revise these terms as the platform evolves. Continued use constitutes acceptance of updated terms." },
+  { num: "08", title: "Contact", body: `Questions can be sent to ${SITE.email} or by calling ${SITE.phone}.` },
 ];
 
 export default function TermsOfUsePage() {
   return (
-    <div className="bg-[#faf7f2] py-12 sm:py-16">
+    <div className="bg-[#f8fafc] py-12 sm:py-16">
       <Container size="narrow">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0f5c56] hover:underline">
-          <ChevronLeftIcon size={15} /> Back to Home
-        </Link>
-        <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.6vw,2.75rem)] font-semibold text-[#162120]">
+        <nav aria-label="Breadcrumb" className="text-[12.5px] text-[#475569]">
+          <ol className="flex items-center gap-2">
+            <li><Link href="/" className="hover:text-[#1d4ed8]">Home</Link></li>
+            <li aria-hidden="true">/</li>
+            <li className="font-semibold text-[#0f172a]">Terms of Use</li>
+          </ol>
+        </nav>
+
+        <h1 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold text-[#0f172a]">
           Terms of Use
         </h1>
-        <p className="mt-1.5 text-[13px] font-medium uppercase tracking-[0.06em] text-[#62706e]">
-          Last Updated: May 2026
+        <p className="mt-1.5 font-mono-num text-[12px] uppercase tracking-[0.08em] text-[#475569]">
+          Last updated: May 2026
         </p>
 
-        <Card className="mt-8 divide-y divide-[#e3ddd1]" padding="p-6 sm:p-8">
+        <Card tone="white" className="mt-8 divide-y divide-[#e2e8f0]" padding="p-6 sm:p-8">
           {CLAUSES.map((c) => (
             <section key={c.num} className="py-5 first:pt-0 last:pb-0">
-              <p className="font-[var(--font-mono)] text-[11.5px] font-semibold text-[#0f5c56]">{c.num}</p>
-              <h2 className="mt-1 font-[var(--font-display)] text-[20px] font-semibold text-[#162120]">{c.title}</h2>
-              <p className="mt-2 text-[15px] leading-[1.7] text-[#4b5856]">{c.body}</p>
+              <p className="font-mono-num text-[11.5px] font-semibold text-[#1d4ed8]">{c.num}</p>
+              <h2 className="mt-1 font-display text-[19px] font-bold text-[#0f172a]">{c.title}</h2>
+              <p className="mt-2 text-[14.5px] leading-[1.65] text-[#475569]">{c.body}</p>
             </section>
           ))}
         </Card>

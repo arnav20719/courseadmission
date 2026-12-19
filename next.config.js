@@ -8,6 +8,11 @@ const nextConfig = {
   turbopack: {
     root: __dirname,
   },
+
+  outputFileTracingIncludes: {
+    '/': ['./data/india-college-explorer.json', './data/bihar-credit-card-colleges.json'],
+    '/api/**': ['./data/india-college-explorer.json', './data/bihar-credit-card-colleges.json'],
+  },
   
   // Image optimization
   images: {

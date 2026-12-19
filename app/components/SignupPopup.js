@@ -189,7 +189,7 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
         {[1, 2, 3].map((n) => (
           <div
             key={n}
-            className={`h-1 rounded-full transition-colors ${n <= step ? "bg-[#0f5c56]" : "bg-[#e3ddd1]"}`}
+            className={`h-1 transition-colors ${n <= step ? "bg-[#1d4ed8]" : "bg-[#e2e8f0]"}`}
           />
         ))}
       </div>
@@ -248,7 +248,7 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
 
       {step === 2 && (
         <div className="space-y-4">
-          <p className="rounded-lg border border-[#b7ddd6] bg-[#e4f2ef] px-3.5 py-2.5 text-[13px] text-[#082e2b]">
+          <p className="rounded-[6px] border border-[#cbd5e1] bg-[#f8fafc] px-3.5 py-2.5 text-[13px] text-[#0f172a]">
             OTP sent to <strong>{formData.phone}</strong>
             {sentOtp ? "" : ""}
           </p>
@@ -264,7 +264,7 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
               value={otp}
               hasError={Boolean(errors.otp)}
               onChange={(e) => setOtp(e.target.value.slice(0, 6))}
-              className="text-center font-[var(--font-mono)] text-[20px] tracking-[0.4em]"
+              className="text-center font-mono-num text-[20px] tracking-[0.4em]"
             />
             <FieldError>{errors.otp}</FieldError>
           </div>
@@ -279,7 +279,7 @@ export default function SignupPopup({ isOpen, onClose, onSuccess }) {
           </div>
 
           {resendTimer > 0 ? (
-            <p className="text-center text-[12px] text-[#616161]">
+            <p className="text-center text-[12px] text-[#475569]">
               Resend OTP in {resendTimer}s
             </p>
           ) : (

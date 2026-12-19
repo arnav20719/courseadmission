@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useId, useRef } from "react";
+import { useState, useId, useRef, useEffect, useCallback } from "react";
 
 export default function Tabs({
   items = [],
@@ -15,6 +15,8 @@ export default function Tabs({
     defaultId || items[0]?.id || ""
   );
   const tabRefs = useRef([]);
+  const listRef = useRef(null);
+  const [indicator, setIndicator] = useState({ left: 0, width: 0, ready: false });
 
   const activeId = value !== undefined ? value : internalId;
   const activeIndex = Math.max(
@@ -22,6 +24,23 @@ export default function Tabs({
     items.findIndex((item) => item.id === activeId)
   );
   const activeItem = items[activeIndex] || items[0];
+
+  const updateIndicator = useCallback(() => {
+    const activeBtn = tabRefs.current[activeIndex];
+    const listEl = listRef.current;
+    if (!activeBtn || !listEl) return;
+    setIndicator({
+      left: activeBtn.offsetLeft,
+      width: activeBtn.offsetWidth,
+      ready: true,
+    });
+  }, [activeIndex]);
+
+  useEffect(() => {
+    updateIndicator();
+    window.addEventListener("resize", updateIndicator);
+    return () => window.removeEventListener("resize", updateIndicator);
+  }, [updateIndicator, items.length]);
 
   const selectTab = (id) => {
     if (value === undefined) setInternalId(id);
@@ -48,9 +67,10 @@ export default function Tabs({
   return (
     <div className={className}>
       <div
+        ref={listRef}
         role="tablist"
         aria-label={label}
-        className="flex gap-2 overflow-x-auto no-scrollbar border-b border-[#e3ddd1] pb-3"
+        className="relative flex gap-1 overflow-x-auto no-scrollbar border-b border-[#e2e8f0]"
       >
         {items.map((item, idx) => {
           const isSelected = item.id === activeItem?.id;
@@ -68,16 +88,26 @@ export default function Tabs({
               tabIndex={isSelected ? 0 : -1}
               onClick={() => selectTab(item.id)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
-              className={`min-h-[40px] shrink-0 rounded-full border px-4 py-2 text-[13.5px] font-medium transition-colors cursor-pointer ${
+              className={`min-h-[44px] shrink-0 px-4 py-2.5 text-[14px] font-semibold whitespace-nowrap cursor-pointer transition-colors duration-[160ms] ${
                 isSelected
-                  ? "border-[#0f5c56] bg-[#0f5c56] text-white"
-                  : "border-[#e3ddd1] bg-white text-[#4b5856] hover:border-[#0f5c56] hover:text-[#162120]"
+                  ? "text-[#1d4ed8]"
+                  : "text-[#475569] hover:text-[#0f172a]"
               }`}
             >
               {item.label}
             </button>
           );
         })}
+
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 h-[2px] bg-[#1d4ed8] transition-[transform,width] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{
+            transform: `translateX(${indicator.left}px)`,
+            width: indicator.width,
+            opacity: indicator.ready ? 1 : 0,
+          }}
+        />
       </div>
 
       {activeItem && (

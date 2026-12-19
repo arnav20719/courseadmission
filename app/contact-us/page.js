@@ -4,7 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { Container, Card, Button, Input, Textarea, FieldLabel } from "../components/ui";
-import { ChevronLeftIcon, PhoneIcon, MailIcon, MapPinIcon, ClockIcon, CheckCircleIcon, ArrowRightIcon } from "../components/ui/Icons";
+import {
+  PhoneIcon,
+  MailIcon,
+  MapPinIcon,
+  ClockIcon,
+  CheckCircleIcon,
+  ArrowRightIcon,
+} from "../components/ui/Icons";
 
 export default function ContactUsPage() {
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", message: "" });
@@ -40,17 +47,27 @@ export default function ContactUsPage() {
   };
 
   return (
-    <div className="bg-[#faf7f2]">
-      <section className="editorial-hero-bg border-b border-[#e3ddd1] py-12 sm:py-16">
+    <div className="bg-white">
+      <section className="border-b border-[#e2e8f0] bg-[#f8fafc] py-10 sm:py-14">
         <Container>
-          <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0f5c56] hover:underline">
-            <ChevronLeftIcon size={15} /> Back to Home
-          </Link>
-          <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.8vw,3.1rem)] font-semibold text-[#162120]">
-            Contact us.
+          <nav aria-label="Breadcrumb" className="text-[12.5px] text-[#475569]">
+            <ol className="flex items-center gap-2">
+              <li>
+                <Link href="/" className="hover:text-[#1d4ed8]">
+                  Home
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li className="font-semibold text-[#0f172a]">Contact Us</li>
+            </ol>
+          </nav>
+
+          <h1 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,2.75rem)] font-extrabold text-[#0f172a]">
+            Contact the desk.
           </h1>
-          <p className="mt-2 text-[15px] text-[#4b5856]">
-            We are here to help you with your admission journey.
+          <p className="mt-2 max-w-[580px] text-[15px] text-[#475569]">
+            Reach {SITE.tagline} directly for admission inquiries, BSCC code
+            verification, or corrections to listed records.
           </p>
         </Container>
       </section>
@@ -58,83 +75,138 @@ export default function ContactUsPage() {
       <section className="py-12 sm:py-16">
         <Container>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <Card tone="teal" className="lg:col-span-5 space-y-6" padding="p-7 sm:p-9">
+            <Card tone="navy" className="lg:col-span-5 space-y-6" padding="p-7 sm:p-8">
               <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#fcd34d]">
-                  Get in Touch
-                </p>
-                <h2 className="mt-1 font-[var(--font-display)] text-[24px] font-semibold text-white">
-                  {SITE.name} Desk
+                <span className="eyebrow-dark">Direct details</span>
+                <h2 className="mt-3 font-display text-[22px] font-bold text-white">
+                  {SITE.name}
                 </h2>
+                <p className="mt-1 font-mono-num text-[11px] uppercase tracking-[0.08em] text-[#94a3b8]">
+                  {SITE.tagline}
+                </p>
               </div>
-              <div className="space-y-4 text-[14px] text-white/90">
+              <div className="space-y-4 border-t border-white/15 pt-5 text-[14px] text-[#cbd5e1]">
                 <p className="flex items-start gap-3">
-                  <PhoneIcon size={17} className="mt-0.5 text-[#fcd34d] shrink-0" />
+                  <PhoneIcon size={16} className="mt-0.5 text-[#3b82f6] shrink-0" />
                   <span>
                     <strong className="block text-white">Phone &amp; WhatsApp</strong>
-                    <a href={SITE.phoneHref} className="hover:underline">{SITE.phone}</a>
+                    <a href={SITE.phoneHref} className="font-mono-num hover:text-white">
+                      {SITE.phone}
+                    </a>
                   </span>
                 </p>
                 <p className="flex items-start gap-3">
-                  <MailIcon size={17} className="mt-0.5 text-[#fcd34d] shrink-0" />
+                  <MailIcon size={16} className="mt-0.5 text-[#3b82f6] shrink-0" />
                   <span>
                     <strong className="block text-white">Email</strong>
-                    <a href={`mailto:${SITE.email}`} className="hover:underline break-all">{SITE.email}</a>
+                    <a href={`mailto:${SITE.email}`} className="hover:text-white break-all">
+                      {SITE.email}
+                    </a>
                   </span>
                 </p>
                 <p className="flex items-start gap-3">
-                  <MapPinIcon size={17} className="mt-0.5 text-[#fcd34d] shrink-0" />
+                  <MapPinIcon size={16} className="mt-0.5 text-[#3b82f6] shrink-0" />
                   <span>
-                    <strong className="block text-white">Office Address</strong>
-                    {SITE.tagline}, Begusarai, Bihar – 851117
+                    <strong className="block text-white">Office</strong>
+                    {SITE.address}
                   </span>
                 </p>
                 <p className="flex items-start gap-3">
-                  <ClockIcon size={17} className="mt-0.5 text-[#fcd34d] shrink-0" />
+                  <ClockIcon size={16} className="mt-0.5 text-[#3b82f6] shrink-0" />
                   <span>
-                    <strong className="block text-white">Working Hours</strong>
-                    Mon–Sat, 10:00 AM – 7:00 PM
+                    <strong className="block text-white">Working hours</strong>
+                    {SITE.hours}
                   </span>
                 </p>
               </div>
             </Card>
 
-            <Card className="lg:col-span-7 border-t-4 border-t-[#0f5c56]" padding="p-7 sm:p-9">
-              <h2 className="font-[var(--font-display)] text-[22px] font-semibold text-[#162120] mb-5">
-                Send Us a Message
-              </h2>
-              {submitted ? (
-                <div role="status" className="rounded-xl border border-[#bbf7d0] bg-[#dcfce7] p-8 text-center text-[#166534]">
-                  <CheckCircleIcon size={36} className="mx-auto mb-2" />
-                  <p className="text-[16px] font-semibold">Thank you! We will get back to you {SITE.callbackPromise}.</p>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <FieldLabel htmlFor="ct-name" required>Your Name</FieldLabel>
-                    <Input id="ct-name" type="text" name="name" placeholder="Your Name *" required value={formData.name} onChange={handleChange} />
+            <div className="lg:col-span-7 overflow-hidden rounded-[6px] border border-[#cbd5e1] bg-white">
+              <div className="bg-[#0f172a] px-6 py-4 text-white">
+                <h2 className="font-display text-[18px] font-bold text-white">
+                  Send a message
+                </h2>
+              </div>
+              <div className="p-6 sm:p-8">
+                {submitted ? (
+                  <div
+                    role="status"
+                    className="rounded-[6px] border border-[#bbf7d0] bg-[#f0fdf4] p-8 text-center text-[#166534]"
+                  >
+                    <CheckCircleIcon size={34} className="mx-auto mb-2" />
+                    <p className="text-[15.5px] font-semibold">
+                      Message received. We will reply {SITE.callbackPromise}.
+                    </p>
                   </div>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
-                      <FieldLabel htmlFor="ct-email" required>Email Address</FieldLabel>
-                      <Input id="ct-email" type="email" name="email" placeholder="Email Address *" required value={formData.email} onChange={handleChange} />
+                      <FieldLabel htmlFor="ct-name" required>
+                        Your name
+                      </FieldLabel>
+                      <Input
+                        id="ct-name"
+                        type="text"
+                        name="name"
+                        placeholder="Full name"
+                        required
+                        value={formData.name}
+                        onChange={handleChange}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <FieldLabel htmlFor="ct-email" required>
+                          Email address
+                        </FieldLabel>
+                        <Input
+                          id="ct-email"
+                          type="email"
+                          name="email"
+                          placeholder="name@example.com"
+                          required
+                          value={formData.email}
+                          onChange={handleChange}
+                        />
+                      </div>
+                      <div>
+                        <FieldLabel htmlFor="ct-phone" required>
+                          Mobile number
+                        </FieldLabel>
+                        <Input
+                          id="ct-phone"
+                          type="tel"
+                          name="phone"
+                          placeholder="10-digit number"
+                          required
+                          value={formData.phone}
+                          onChange={handleChange}
+                          className="font-mono-num"
+                        />
+                      </div>
                     </div>
                     <div>
-                      <FieldLabel htmlFor="ct-phone" required>Mobile Number</FieldLabel>
-                      <Input id="ct-phone" type="tel" name="phone" placeholder="Mobile Number *" required value={formData.phone} onChange={handleChange} />
+                      <FieldLabel htmlFor="ct-msg" required>
+                        Your message
+                      </FieldLabel>
+                      <Textarea
+                        id="ct-msg"
+                        name="message"
+                        placeholder="Tell us which college, exam, or BSCC query you need help with."
+                        required
+                        rows={4}
+                        value={formData.message}
+                        onChange={handleChange}
+                      />
                     </div>
-                  </div>
-                  <div>
-                    <FieldLabel htmlFor="ct-msg" required>Your Message</FieldLabel>
-                    <Textarea id="ct-msg" name="message" placeholder="Your Message *" required rows={4} value={formData.message} onChange={handleChange} />
-                  </div>
-                  <Button type="submit" disabled={loading} variant="primary" size="lg" fullWidth>
-                    {loading ? "Sending..." : "Send Message"}
-                    {!loading && <ArrowRightIcon size={15} />}
-                  </Button>
-                </form>
-              )}
-            </Card>
+                    <Button type="submit" disabled={loading} variant="primary" size="lg" fullWidth>
+                      {loading ? "Sending..." : "Send message"}
+                      {!loading && <ArrowRightIcon size={15} />}
+                    </Button>
+                  </form>
+                )}
+              </div>
+            </div>
           </div>
         </Container>
       </section>

@@ -43,7 +43,7 @@ export default function Carousel({
           onClick={() => scrollByDir(-1)}
           disabled={!canPrev}
           aria-label="Previous slide"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#cbc3b3] bg-white text-[#162120] cursor-pointer transition-colors hover:border-[#0f5c56] hover:text-[#0f5c56] disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[#cbd5e1] bg-white text-[#0f172a] cursor-pointer transition-colors hover:border-[#0f172a] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronLeftIcon size={18} />
         </button>
@@ -52,7 +52,7 @@ export default function Carousel({
           onClick={() => scrollByDir(1)}
           disabled={!canNext}
           aria-label="Next slide"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#cbc3b3] bg-white text-[#162120] cursor-pointer transition-colors hover:border-[#0f5c56] hover:text-[#0f5c56] disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[#cbd5e1] bg-white text-[#0f172a] cursor-pointer transition-colors hover:border-[#0f172a] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronRightIcon size={18} />
         </button>

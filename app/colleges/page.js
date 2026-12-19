@@ -2,9 +2,9 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
+import CollegeCard from "../components/CollegeCard";
 import {
   Container,
-  Badge,
   Button,
   Chip,
   Input,
@@ -13,9 +13,6 @@ import {
 } from "../components/ui";
 import {
   SearchIcon,
-  MapPinIcon,
-  BuildingIcon,
-  BookOpenIcon,
   ArrowRightIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -61,7 +58,7 @@ export default function CollegesPage() {
       setErrorMsg("");
       const params = new URLSearchParams({
         page,
-        limit: 20,
+        limit: 21,
         ...(activeFilters.search && { search: activeFilters.search }),
         ...(activeFilters.state && { state: activeFilters.state }),
         ...(activeFilters.stream && { stream: activeFilters.stream }),
@@ -141,48 +138,66 @@ export default function CollegesPage() {
   );
 
   return (
-    <div className="bg-[#faf7f2]">
-      {/* Subpage Hero */}
-      <section className="editorial-hero-bg border-b border-[#e3ddd1] py-12 sm:py-14">
+    <div className="bg-white">
+      {/* Slim Header: Breadcrumb, H1, Mono Result Count */}
+      <section className="border-b border-[#e2e8f0] bg-[#f8fafc] py-9 sm:py-11">
         <Container>
-          <span className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-[#0f5c56]">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#d97706]" aria-hidden="true" />
-            College Directory
-          </span>
+          <nav aria-label="Breadcrumb" className="text-[12.5px] text-[#475569]">
+            <ol className="flex flex-wrap items-center gap-2">
+              <li>
+                <Link href="/" className="hover:text-[#1d4ed8]">
+                  Home
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li className="font-semibold text-[#0f172a]">Colleges</li>
+            </ol>
+          </nav>
+
           <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 className="font-[var(--font-display)] text-[clamp(2rem,3.8vw,3rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-[#162120]">
-                Explore colleges across India.
+              <h1 className="font-display text-[clamp(1.85rem,3.4vw,2.6rem)] font-extrabold leading-[1.1] tracking-[-0.025em] text-[#0f172a]">
+                College directory.
               </h1>
-              <p className="mt-2.5 text-[15px] text-[#4b5856]">
-                Showing <strong className="text-[#162120]">{colleges.length}</strong> of{" "}
-                <strong className="text-[#162120]">{pagination.total.toLocaleString()}</strong> listed institutions
+              <p className="mt-2 text-[14.5px] text-[#475569]">
+                <span className="font-mono-num font-semibold text-[#0f172a]">
+                  {pagination.total.toLocaleString("en-IN")}
+                </span>{" "}
+                matching records · showing{" "}
+                <span className="font-mono-num font-semibold text-[#0f172a]">
+                  {colleges.length}
+                </span>{" "}
+                on page{" "}
+                <span className="font-mono-num font-semibold text-[#0f172a]">
+                  {pagination.page}
+                </span>
               </p>
             </div>
+
             <Button href="/compare" variant="secondary" size="md">
-              Compare Colleges
+              Compare colleges
               <ArrowRightIcon size={14} />
             </Button>
           </div>
         </Container>
       </section>
 
-      {/* Filter Bar + Quick Chips */}
-      <section className="border-b border-[#e3ddd1] bg-white py-5">
+      {/* Sticky Hairline Filter Bar */}
+      <section className="sticky top-[64px] z-20 border-b border-[#e2e8f0] bg-white py-4">
         <Container>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-            <div className="relative md:col-span-5">
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+            <div className="relative md:col-span-4">
               <SearchIcon
-                size={16}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#62706e]"
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]"
               />
               <Input
-                type="text"
-                aria-label="Search colleges by name"
-                placeholder="Search college name, city, or AISHE code..."
+                type="search"
+                aria-label="Search college name, city, or code"
+                placeholder="Search name, city, or code..."
                 value={filters.search}
                 onChange={(e) => handleFilterChange("search", e.target.value)}
-                className="pl-10"
+                className="pl-9"
               />
             </div>
 
@@ -201,7 +216,7 @@ export default function CollegesPage() {
               </Select>
             </div>
 
-            <div className="md:col-span-2">
+            <div className="md:col-span-3">
               <Select
                 aria-label="Filter by stream"
                 value={filters.stream}
@@ -218,7 +233,7 @@ export default function CollegesPage() {
 
             <div className="md:col-span-2">
               <Select
-                aria-label="Filter by college type"
+                aria-label="Filter by ownership type"
                 value={filters.type}
                 onChange={(e) => handleFilterChange("type", e.target.value)}
               >
@@ -237,19 +252,18 @@ export default function CollegesPage() {
                 fullWidth
                 onClick={clearFilters}
                 disabled={!hasActiveFilters}
-                className="h-[44px]"
               >
                 Clear
               </Button>
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <Chip
               active={filters.bscc}
               onClick={() => handleFilterChange("bscc", !filters.bscc)}
             >
-              Bihar Credit Card Eligible
+              BSCC Eligible
             </Chip>
             <Chip
               active={filters.naac}
@@ -260,7 +274,10 @@ export default function CollegesPage() {
             <Chip
               active={filters.type === "Government"}
               onClick={() =>
-                handleFilterChange("type", filters.type === "Government" ? "" : "Government")
+                handleFilterChange(
+                  "type",
+                  filters.type === "Government" ? "" : "Government"
+                )
               }
             >
               Government
@@ -268,7 +285,10 @@ export default function CollegesPage() {
             <Chip
               active={filters.type === "Private"}
               onClick={() =>
-                handleFilterChange("type", filters.type === "Private" ? "" : "Private")
+                handleFilterChange(
+                  "type",
+                  filters.type === "Private" ? "" : "Private"
+                )
               }
             >
               Private
@@ -278,12 +298,12 @@ export default function CollegesPage() {
       </section>
 
       {/* Results Grid */}
-      <section className="py-10 sm:py-14">
+      <section className="bg-[#f8fafc] py-10 sm:py-12">
         <Container>
           {errorMsg && (
             <div
               role="alert"
-              className="mb-6 rounded-xl border border-[#fecaca] bg-[#fee2e2] p-4 text-[14px] text-[#b91c1c]"
+              className="mb-6 rounded-[6px] border border-[#fecaca] bg-[#fef2f2] p-4 text-[14px] font-medium text-[#b91c1c]"
             >
               {errorMsg}
             </div>
@@ -292,119 +312,52 @@ export default function CollegesPage() {
           {loading ? (
             <CollegeGridSkeleton count={9} />
           ) : colleges.length === 0 ? (
-            <div className="rounded-xl border border-[#e3ddd1] bg-white p-12 text-center">
-              <h2 className="font-[var(--font-display)] text-[22px] font-semibold text-[#162120]">
+            <div className="rounded-[6px] border border-[#e2e8f0] bg-white p-12 text-center">
+              <h2 className="font-display text-[22px] font-bold text-[#0f172a]">
                 No colleges match your filters.
               </h2>
-              <p className="mt-2 text-[14px] text-[#4b5856]">
-                Try clearing one or more filters or broadening your search term.
+              <p className="mt-2 text-[14.5px] text-[#475569]">
+                Clear one or more filters or broaden your search keyword.
               </p>
               <Button onClick={clearFilters} variant="primary" className="mt-6">
-                Reset All Filters
+                Reset filters
               </Button>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {colleges.map((college) => (
-                <Link
-                  key={college.id}
-                  href={`/colleges/${college.slug}`}
-                  className="group flex flex-col justify-between rounded-xl border border-[#e3ddd1] bg-white p-6 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[#0f5c56]"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge
-                        tone={
-                          college.type?.toLowerCase().includes("gov")
-                            ? "success"
-                            : "teal"
-                        }
-                      >
-                        <BuildingIcon size={12} />
-                        {college.type || "College"}
-                      </Badge>
-                      {college.stream && (
-                        <span className="text-[11.5px] font-semibold text-[#62706e]">
-                          {college.stream}
-                        </span>
-                      )}
-                    </div>
-
-                    <h2 className="mt-4 font-[var(--font-display)] text-[19px] font-semibold leading-[1.3] text-[#162120] group-hover:text-[#0f5c56] transition-colors">
-                      {college.name}
-                    </h2>
-
-                    <div className="mt-4 space-y-1.5 text-[13px] text-[#4b5856]">
-                      <p className="flex items-center gap-2">
-                        <MapPinIcon size={14} className="shrink-0 text-[#0f5c56]" />
-                        <span>
-                          {college.city}
-                          {college.city && college.state ? ", " : ""}
-                          {college.state}
-                        </span>
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <BookOpenIcon size={14} className="shrink-0 text-[#0f5c56]" />
-                        <span>
-                          {college.stream}
-                          {college.establishedYear ? ` · Est. ${college.establishedYear}` : ""}
-                        </span>
-                      </p>
-                    </div>
-
-                    {(college.naacGrade || college.bsccEligible) && (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {college.naacGrade && (
-                          <Badge tone="teal">NAAC {college.naacGrade}</Badge>
-                        )}
-                        {college.bsccEligible && (
-                          <Badge tone="marigold">BSCC Eligible</Badge>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mt-6 flex items-center justify-between border-t border-[#e3ddd1] pt-4 text-[13px] font-semibold text-[#0f5c56]">
-                    <span>
-                      {college.fees_ug_inr
-                        ? `₹${college.fees_ug_inr.toLocaleString()}/yr`
-                        : "View details"}
-                    </span>
-                    <ArrowRightIcon
-                      size={15}
-                      className="transition-transform group-hover:translate-x-1"
-                    />
-                  </div>
-                </Link>
+                <CollegeCard key={college.id} college={college} headingAs="h2" />
               ))}
             </div>
           )}
 
           {!loading && pagination.totalPages > 1 && (
-            <div className="mt-12 flex items-center justify-center gap-4">
+            <nav
+              aria-label="Pagination"
+              className="mt-10 flex flex-wrap items-center justify-center gap-2"
+            >
               <Button
                 variant="secondary"
-                size="sm"
+                size="md"
                 onClick={() => handlePageChange(pagination.page - 1)}
                 disabled={pagination.page === 1}
               >
                 <ChevronLeftIcon size={15} />
                 Previous
               </Button>
-              <span className="text-[13px] font-medium text-[#4b5856]">
-                Page <strong className="text-[#162120]">{pagination.page}</strong> of{" "}
-                <strong className="text-[#162120]">{pagination.totalPages}</strong>
+              <span className="inline-flex min-h-[44px] items-center border border-[#e2e8f0] bg-white px-4 font-mono-num text-[13px] font-semibold text-[#0f172a]">
+                Page {pagination.page} / {pagination.totalPages.toLocaleString("en-IN")}
               </span>
               <Button
                 variant="secondary"
-                size="sm"
+                size="md"
                 onClick={() => handlePageChange(pagination.page + 1)}
                 disabled={pagination.page === pagination.totalPages}
               >
                 Next
                 <ChevronRightIcon size={15} />
               </Button>
-            </div>
+            </nav>
           )}
         </Container>
       </section>

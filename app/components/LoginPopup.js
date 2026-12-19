@@ -175,10 +175,10 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
             />
           </div>
 
-          <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#62706e]">
-            <span className="h-px flex-1 bg-[#e3ddd1]" />
+          <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#475569]">
+            <span className="h-px flex-1 bg-[#e2e8f0]" />
             OR
-            <span className="h-px flex-1 bg-[#e3ddd1]" />
+            <span className="h-px flex-1 bg-[#e2e8f0]" />
           </div>
 
           <div>
@@ -222,18 +222,18 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
             {!loading && <ArrowRightIcon size={15} />}
           </Button>
 
-          <div className="flex items-center justify-between border-t border-[#e3ddd1] pt-4 text-[13px]">
+          <div className="flex items-center justify-between border-t border-[#e2e8f0] pt-4 text-[13px]">
             <button
               type="button"
               onClick={() => {
                 setStep("forgot");
                 setError("");
               }}
-              className="font-semibold text-[#0f5c56] hover:underline cursor-pointer"
+              className="font-semibold text-[#1d4ed8] hover:underline cursor-pointer"
             >
               Forgot Password?
             </button>
-            <span className="text-[#4b5856]">
+            <span className="text-[#475569]">
               New here?{" "}
               <button
                 type="button"
@@ -241,7 +241,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
                   onClose();
                   setTimeout(() => document.querySelector(".signup-btn")?.click(), 100);
                 }}
-                className="font-semibold text-[#162120] hover:text-[#0f5c56] cursor-pointer"
+                className="font-semibold text-[#0f172a] hover:text-[#1d4ed8] cursor-pointer"
               >
                 Sign Up
               </button>
@@ -257,7 +257,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className={`h-1 rounded-full ${n <= resetStep ? "bg-[#0f5c56]" : "bg-[#e3ddd1]"}`}
+                className={`h-1 ${n <= resetStep ? "bg-[#1d4ed8]" : "bg-[#e2e8f0]"}`}
               />
             ))}
           </div>
@@ -293,7 +293,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
 
           {resetStep === 2 && (
             <>
-              <p className="rounded-lg text-[13px] text-[#082e2b] bg-[#e4f2ef] border border-[#b7ddd6] px-3 py-2.5">
+              <p className="rounded-[6px] text-[13px] text-[#0f172a] bg-[#f8fafc] border border-[#cbd5e1] px-3 py-2.5">
                 OTP sent to <strong>{otpData.phone}</strong>
                 {sentOtp ? "" : ""}
               </p>
@@ -309,7 +309,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
                   onChange={(e) =>
                     setOtpData({ ...otpData, otp: e.target.value.slice(0, 6) })
                   }
-                  className="text-center font-[var(--font-mono)] text-[20px] tracking-[0.4em]"
+                  className="text-center font-mono-num text-[20px] tracking-[0.4em]"
                 />
               </div>
               <Button
@@ -322,7 +322,7 @@ export default function LoginPopup({ isOpen, onClose, onSuccess }) {
                 {loading ? "Verifying..." : "Verify OTP"}
               </Button>
               {resendTimer > 0 ? (
-                <p className="text-center text-[12px] text-[#616161]">
+                <p className="text-center text-[12px] text-[#475569]">
                   Resend OTP in {resendTimer}s
                 </p>
               ) : (

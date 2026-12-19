@@ -1,40 +1,46 @@
-"use client";
-
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { Container, Card } from "../components/ui";
-import { ChevronLeftIcon } from "../components/ui/Icons";
+
+export const metadata = {
+  title: "Privacy Policy",
+};
 
 const CLAUSES = [
-  { num: "01", title: "Information We Collect", body: "We collect information you provide directly to us, including your name, phone number, email address, course interest, and college preferences when you fill out forms on our website." },
-  { num: "02", title: "How We Use Your Information", body: "We use your information to provide admission guidance, connect you with colleges, send you important updates about exams and admissions, and improve our services." },
-  { num: "03", title: "Data Sharing", body: "We do not sell your personal data. We may share your information only with colleges you have shown interest in, strictly for admission purposes." },
-  { num: "04", title: "Data Security", body: "We implement industry-standard security measures to protect your personal information from unauthorized access, disclosure, or misuse." },
-  { num: "05", title: "Your Rights", body: `You have the right to access, correct, or delete your personal data. Contact us at ${SITE.email} for any data-related requests.` },
-  { num: "06", title: "Cookies", body: "We use cookies to improve your browsing experience. You can disable cookies in your browser settings." },
-  { num: "07", title: "Contact Us", body: `If you have any questions about this Privacy Policy, contact us at ${SITE.email} or call ${SITE.phone}.` },
+  { num: "01", title: "Information we collect", body: "We collect information you provide directly, including your name, phone number, email address, course interest, and college preferences when you submit forms on this website." },
+  { num: "02", title: "How we use your information", body: "We use your information to provide admission guidance, answer questions, share updates on exams or BSCC eligibility, and improve our directory." },
+  { num: "03", title: "Data sharing", body: "We do not sell your personal data. Enquiry information is shared only with colleges you have shown interest in, strictly for admission follow-up." },
+  { num: "04", title: "Data security", body: "We apply standard technical and operational safeguards to protect submitted records against unauthorized access or misuse." },
+  { num: "05", title: "Your rights", body: `You may request access, correction, or deletion of your submitted details by writing to ${SITE.email}.` },
+  { num: "06", title: "Cookies & local storage", body: "The site uses browser storage for session continuity, login state, and your selected college comparison list. You can clear or disable storage in browser settings." },
+  { num: "07", title: "Contact", body: `Questions about this Privacy Policy can be directed to ${SITE.email} or ${SITE.phone}.` },
 ];
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="bg-[#faf7f2] py-12 sm:py-16">
+    <div className="bg-[#f8fafc] py-12 sm:py-16">
       <Container size="narrow">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0f5c56] hover:underline">
-          <ChevronLeftIcon size={15} /> Back to Home
-        </Link>
-        <h1 className="mt-4 font-[var(--font-display)] text-[clamp(2rem,3.6vw,2.75rem)] font-semibold text-[#162120]">
+        <nav aria-label="Breadcrumb" className="text-[12.5px] text-[#475569]">
+          <ol className="flex items-center gap-2">
+            <li><Link href="/" className="hover:text-[#1d4ed8]">Home</Link></li>
+            <li aria-hidden="true">/</li>
+            <li className="font-semibold text-[#0f172a]">Privacy Policy</li>
+          </ol>
+        </nav>
+
+        <h1 className="mt-4 font-display text-[clamp(1.9rem,3.6vw,2.6rem)] font-extrabold text-[#0f172a]">
           Privacy Policy
         </h1>
-        <p className="mt-1.5 text-[13px] font-medium uppercase tracking-[0.06em] text-[#62706e]">
-          Last Updated: May 2026
+        <p className="mt-1.5 font-mono-num text-[12px] uppercase tracking-[0.08em] text-[#475569]">
+          Last updated: May 2026
         </p>
 
-        <Card className="mt-8 divide-y divide-[#e3ddd1]" padding="p-6 sm:p-8">
+        <Card tone="white" className="mt-8 divide-y divide-[#e2e8f0]" padding="p-6 sm:p-8">
           {CLAUSES.map((c) => (
             <section key={c.num} className="py-5 first:pt-0 last:pb-0">
-              <p className="font-[var(--font-mono)] text-[11.5px] font-semibold text-[#0f5c56]">{c.num}</p>
-              <h2 className="mt-1 font-[var(--font-display)] text-[20px] font-semibold text-[#162120]">{c.title}</h2>
-              <p className="mt-2 text-[15px] leading-[1.7] text-[#4b5856]">{c.body}</p>
+              <p className="font-mono-num text-[11.5px] font-semibold text-[#1d4ed8]">{c.num}</p>
+              <h2 className="mt-1 font-display text-[19px] font-bold text-[#0f172a]">{c.title}</h2>
+              <p className="mt-2 text-[14.5px] leading-[1.65] text-[#475569]">{c.body}</p>
             </section>
           ))}
         </Card>

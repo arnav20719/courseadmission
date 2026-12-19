@@ -15,3 +15,4 @@ export { default as Modal } from "./Modal";
 export { Field, Input, Select, Textarea, FieldLabel, FieldError } from "./Input";
 export { Skeleton, CollegeGridSkeleton, TableSkeleton } from "./Skeleton";
 export { default as Reveal } from "./Reveal";
+export { default as CountUp } from "./CountUp";

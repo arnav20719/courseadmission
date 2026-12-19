@@ -1,57 +1,71 @@
-import { Geist, Fraunces } from "next/font/google";
+import { Plus_Jakarta_Sans, DM_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE } from "@/lib/site";
+import { getSiteStats } from "@/lib/site-stats";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import StickyCallBar from "./components/StickyCallBar";
-import FaqChatbot from "./components/FaqChatbot";
-import WhatsAppChat from "./components/WhatsAppChat";
+import HelpLauncher from "./components/HelpLauncher";
 import UniversalPopup from "./components/UniversalPopup";
 
-const geist = Geist({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-geist",
+  weight: ["700", "800"],
+  style: ["normal", "italic"],
+  variable: "--font-plus-jakarta",
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  weight: ["400", "500", "600"],
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
-export const metadata = {
-  metadataBase: new URL(SITE.url),
-  title: {
-    default: `${SITE.name} — Free College & Admission Counselling Across India`,
-    template: `%s | ${SITE.name}`,
-  },
-  description:
-    "Explore 58,000+ colleges across India, compare fees and streams, check Bihar Student Credit Card eligible institutions, and get free admission guidance for 2026.",
-  alternates: {
-    canonical: "/",
-  },
-};
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
 
-export default function RootLayout({ children }) {
+export async function generateMetadata() {
+  const stats = await getSiteStats();
+  return {
+    metadataBase: new URL(SITE.url),
+    title: {
+      default: `${SITE.name} — Verified College Data & Admission Counselling`,
+      template: `%s | ${SITE.name}`,
+    },
+    description: `Search ${stats.totalColleges.toLocaleString("en-IN")} indexed colleges across ${stats.totalStates} states and UTs, check ${stats.totalBscc.toLocaleString("en-IN")} Bihar Student Credit Card eligible institutions, and book free admission counselling.`,
+    alternates: {
+      canonical: "/",
+    },
+  };
+}
+
+export default async function RootLayout({ children }) {
+  const stats = await getSiteStats();
+
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${fraunces.variable}`}
+      className={`${plusJakarta.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen flex flex-col bg-[#faf7f2] text-[#162120] antialiased">
+      <body className="min-h-screen flex flex-col bg-white text-[#0f172a] antialiased">
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        <Header />
-        <main id="main-content" className="flex-1 w-full pb-[48px]">
+        <Header totalColleges={stats.totalColleges} />
+        <main id="main-content" className="flex-1 w-full pb-20 sm:pb-0">
           {children}
         </main>
-        <Footer />
-        <StickyCallBar />
-        <WhatsAppChat />
-        <FaqChatbot />
+        <Footer
+          topStates={stats.statesByCount.slice(0, 8).map((s) => s.state)}
+          sourceNote={stats.sourceNote}
+        />
+        <HelpLauncher />
         <UniversalPopup />
       </body>
     </html>

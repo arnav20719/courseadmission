@@ -57,11 +57,11 @@ export default function AdmissionForm({ collegeName }) {
     return (
       <div
         role="status"
-        className="rounded-xl border border-[#bbf7d0] bg-[#dcfce7] p-6 text-center text-[#166534]"
+        className="rounded-[6px] border border-[#bbf7d0] bg-[#f0fdf4] p-6 text-center text-[#166534]"
       >
-        <CheckCircleIcon size={30} className="mx-auto mb-2" />
-        <h3 className="text-[16px] font-semibold">Thank you!</h3>
-        <p className="mt-1 text-[13px] text-[#14532d]">
+        <CheckCircleIcon size={28} className="mx-auto mb-2" />
+        <h3 className="text-[15.5px] font-bold">Request submitted</h3>
+        <p className="mt-1 text-[13px] text-[#166534]">
           Our counsellor will contact you {SITE.callbackPromise}.
         </p>
       </div>
@@ -72,7 +72,7 @@ export default function AdmissionForm({ collegeName }) {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <FieldLabel htmlFor="af-name" required>
-          Full Name
+          Full name
         </FieldLabel>
         <Input
           id="af-name"
@@ -86,7 +86,7 @@ export default function AdmissionForm({ collegeName }) {
 
       <div>
         <FieldLabel htmlFor="af-phone" required>
-          Phone Number
+          Phone number
         </FieldLabel>
         <Input
           id="af-phone"
@@ -97,17 +97,18 @@ export default function AdmissionForm({ collegeName }) {
           onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
           required
           placeholder="10-digit mobile number"
+          className="font-mono-num"
         />
       </div>
 
       <div>
-        <FieldLabel htmlFor="af-message">Message (Optional)</FieldLabel>
+        <FieldLabel htmlFor="af-message">Message (optional)</FieldLabel>
         <Textarea
           id="af-message"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           rows={3}
-          placeholder="Any specific questions?"
+          placeholder="Questions on fees, seats, or BSCC..."
         />
       </div>
 
@@ -118,7 +119,7 @@ export default function AdmissionForm({ collegeName }) {
       )}
 
       <Button type="submit" disabled={loading} variant="primary" size="lg" fullWidth>
-        {loading ? "Submitting..." : "Submit Inquiry"}
+        {loading ? "Submitting..." : "Submit inquiry"}
         {!loading && <ArrowRightIcon size={15} />}
       </Button>
     </form>

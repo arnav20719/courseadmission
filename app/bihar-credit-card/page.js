@@ -2,14 +2,31 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { Container, Card, Badge, Button, Input, Select } from "../components/ui";
+import { SITE } from "@/lib/site";
+import { formatCollegeName, resolveDisplayCode } from "@/lib/format-college-name";
 import {
-  ChevronLeftIcon,
-  CheckCircleIcon,
+  Container,
+  Badge,
+  Button,
+  Input,
+  Select,
+  TableSkeleton,
+} from "../components/ui";
+import {
   ArrowRightIcon,
   PhoneIcon,
   SearchIcon,
 } from "../components/ui/Icons";
+
+const DOC_CHECKLIST = [
+  "Bihar domicile / residence certificate",
+  "Class 10 and Class 12 marksheets and passing certificates",
+  "Admission offer / bonafide letter from an eligible institution",
+  "Aadhaar card, PAN card (if available), and passport-size photographs",
+  "Student savings bank passbook copy (with IFSC code)",
+  "Category / EWS / income certificate (where applicable)",
+  "Institution fee structure letter detailing tuition, hostel, and books",
+];
 
 export default function BiharCreditCardPage() {
   const [colleges, setColleges] = useState([]);
@@ -18,10 +35,9 @@ export default function BiharCreditCardPage() {
   const [selectedDistrict, setSelectedDistrict] = useState("");
   const [selectedType, setSelectedType] = useState("");
   const [loading, setLoading] = useState(true);
-  const [showColleges, setShowColleges] = useState(true);
   const [types, setTypes] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 20;
+  const itemsPerPage = 25;
 
   useEffect(() => {
     fetch("/api/bihar-eligible-colleges")
@@ -29,7 +45,9 @@ export default function BiharCreditCardPage() {
       .then((data) => {
         if (Array.isArray(data)) {
           setColleges(data);
-          const uniqueTypes = [...new Set(data.map((c) => c["Institute Type"]).filter(Boolean))].sort();
+          const uniqueTypes = [
+            ...new Set(data.map((c) => c["Institute Type"]).filter(Boolean)),
+          ].sort();
           setTypes(uniqueTypes);
         }
         setLoading(false);
@@ -49,20 +67,13 @@ export default function BiharCreditCardPage() {
     return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   }, [colleges]);
 
-  const topStates = useMemo(
-    () => [...stateCounts].sort((a, b) => b[1] - a[1]).slice(0, 8),
-    [stateCounts]
-  );
-
   const districts = useMemo(() => {
     const base = selectedState
       ? colleges.filter((c) => c.State === selectedState)
       : colleges;
     return [
       ...new Set(
-        base
-          .map((c) => c["District Name"])
-          .filter((d) => d && d !== "—")
+        base.map((c) => c["District Name"]).filter((d) => d && d !== "—")
       ),
     ].sort();
   }, [colleges, selectedState]);
@@ -108,371 +119,370 @@ export default function BiharCreditCardPage() {
   };
 
   return (
-    <div className="bg-[#faf7f2]">
-      <section className="teal-band-bg pt-14 pb-16 sm:pt-18 sm:pb-20 text-center text-white">
+    <div className="bg-white">
+      {/* Navy Flagship Header */}
+      <section className="bg-[#0f172a] py-14 md:py-18 text-white border-b border-white/10">
         <Container>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#fcd34d]">
-            Financial Aid Directory
-          </p>
-          <h1 className="mx-auto mt-3 max-w-[780px] font-[var(--font-display)] text-[clamp(2.1rem,4.2vw,3.3rem)] font-semibold leading-[1.08]">
-            Bihar Student Credit Card Scheme.
-          </h1>
-          <p className="mx-auto mt-4 max-w-[620px] text-[15px] sm:text-[17px] text-white/90">
-            Up to ₹4 Lakh education loan support with government-subsidized
-            interest, eligibility breakdown, and verified college directory.
-          </p>
+          <nav aria-label="Breadcrumb" className="text-[12.5px] text-[#cbd5e1]">
+            <ol className="flex items-center gap-2">
+              <li>
+                <Link href="/" className="hover:text-white">
+                  Home
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li className="text-white font-semibold">Bihar Student Credit Card</li>
+            </ol>
+          </nav>
+
+          <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-8 space-y-4">
+              <span className="eyebrow-dark">Financial Aid Directory · MNSSBY</span>
+              <h1 className="font-display text-[clamp(2rem,4vw,3.1rem)] font-extrabold leading-[1.08] tracking-[-0.025em] text-white">
+                Bihar Student Credit Card{" "}
+                <span className="headline-italic-dark">directory.</span>
+              </h1>
+              <p className="max-w-[640px] text-[15.5px] leading-[1.6] text-[#cbd5e1]">
+                Verify eligible institutions across India by state, district,
+                portal code, and ownership type before planning education loan
+                support up to ₹4 Lakh.
+              </p>
+            </div>
+            <div className="lg:col-span-4 flex flex-wrap gap-3 lg:justify-end">
+              <Button href="#bscc-directory" variant="primary" size="md">
+                Search eligible list
+                <ArrowRightIcon size={14} />
+              </Button>
+              <Button href="/bihar-credit-card-eligible" variant="outline-light" size="md">
+                Bihar state table
+              </Button>
+            </div>
+          </div>
+
+          <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 border-t border-l border-white/15">
+            {[
+              { val: "₹4 Lakh", label: "Maximum loan cap" },
+              { val: "0%*", label: "Subsidized interest note" },
+              { val: "₹0", label: "Collateral requirement" },
+              {
+                val: colleges.length ? colleges.length.toLocaleString("en-IN") : "—",
+                label: "Indexed BSCC records",
+              },
+            ].map((s) => (
+              <div key={s.label} className="border-r border-b border-white/15 p-5">
+                <p className="font-mono-num text-[24px] font-semibold text-white">
+                  {s.val}
+                </p>
+                <p className="mt-1 text-[12.5px] text-[#cbd5e1]">{s.label}</p>
+              </div>
+            ))}
+          </div>
         </Container>
       </section>
 
-      <Container className="-mt-8 relative z-10">
-        <div className="grid grid-cols-2 lg:grid-cols-4 rounded-xl border border-[#e3ddd1] bg-white shadow-[0_8px_24px_rgba(8,46,43,0.06)] divide-y lg:divide-y-0 lg:divide-x divide-[#e3ddd1]">
-          {[
-            { val: "₹4 Lakh", label: "Maximum Loan Amount" },
-            { val: "0%", label: "Subsidized Interest Rate" },
-            { val: "₹0", label: "Collateral / Processing Fee" },
-            { val: `${colleges.length || "—"}`, label: "Eligible Colleges Listed" },
-          ].map((s, i) => (
-            <div key={s.label} className={`p-5 sm:p-6 ${i % 2 === 1 ? "border-l border-[#e3ddd1] lg:border-l" : ""}`}>
-              <p className="font-[var(--font-display)] text-[26px] font-semibold text-[#0f5c56]">
-                {s.val}
-              </p>
-              <p className="mt-1 text-[12.5px] text-[#4b5856]">{s.label}</p>
+      {/* Scheme Rules & Numbered Document Checklist */}
+      <section className="border-b border-[#e2e8f0] bg-[#f8fafc] py-14 md:py-16">
+        <Container className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7 space-y-6">
+            <div>
+              <span className="eyebrow">01 · Eligibility &amp; Terms</span>
+              <h2 className="mt-3 font-display text-[24px] font-extrabold text-[#0f172a]">
+                Category rules &amp; fee cap summary
+              </h2>
             </div>
-          ))}
-        </div>
-      </Container>
 
-      <section className="py-12 sm:py-16">
+            <div className="overflow-x-auto border border-[#e2e8f0] bg-white">
+              <table className="w-full border-collapse text-left text-[13.5px]">
+                <thead className="bg-[#f1f5f9] text-[#0f172a]">
+                  <tr>
+                    <th className="p-3.5 font-semibold border-b border-[#e2e8f0]">Category</th>
+                    <th className="p-3.5 font-semibold border-b border-[#e2e8f0]">Min Marks</th>
+                    <th className="p-3.5 font-semibold border-b border-[#e2e8f0]">Family Income</th>
+                    <th className="p-3.5 font-semibold border-b border-[#e2e8f0]">Age</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#e2e8f0]">
+                  {[
+                    ["General", "50%", "No income limit", "18–25 yrs"],
+                    ["OBC", "45%", "Under ₹3 Lakh", "18–25 yrs"],
+                    ["SC / ST", "40%", "Under ₹3 Lakh", "18–25 yrs"],
+                    ["EWS", "50%", "Under ₹3 Lakh", "18–25 yrs"],
+                    ["Girls", "5% relaxation", "Per category", "18–25 yrs"],
+                  ].map(([cat, marks, inc, age]) => (
+                    <tr key={cat}>
+                      <td className="p-3.5 font-semibold text-[#0f172a]">{cat}</td>
+                      <td className="p-3.5 font-mono-num text-[#475569]">{marks}</td>
+                      <td className="p-3.5 text-[#475569]">{inc}</td>
+                      <td className="p-3.5 font-mono-num text-[#475569]">{age}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="border border-[#e2e8f0] bg-white p-5 space-y-2 text-[13.5px] text-[#475569]">
+              <p className="font-semibold text-[#0f172a]">
+                Official MNSSBY application portal
+              </p>
+              <p>
+                Always confirm current interest rules, institution approval, and
+                eligible courses directly on{" "}
+                <a
+                  href="https://www.7nishchay-yuvaupmission.bihar.gov.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#1d4ed8] underline underline-offset-2"
+                >
+                  7nishchay-yuvaupmission.bihar.gov.in
+                </a>
+                .
+              </p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 space-y-5">
+            <div>
+              <span className="eyebrow">02 · Document checklist</span>
+              <h2 className="mt-3 font-display text-[24px] font-extrabold text-[#0f172a]">
+                Papers to keep ready
+              </h2>
+            </div>
+
+            <ol className="border border-[#e2e8f0] bg-white divide-y divide-[#e2e8f0]">
+              {DOC_CHECKLIST.map((doc, idx) => (
+                <li key={doc} className="flex items-start gap-3.5 px-4 py-3.5 text-[13.5px]">
+                  <span className="font-mono-num text-[12px] font-semibold text-[#1d4ed8] pt-0.5 shrink-0">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <span className="text-[#0f172a]">{doc}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Container>
+      </section>
+
+      {/* Live Directory Table */}
+      <section id="bscc-directory" className="py-14 md:py-16">
         <Container className="space-y-6">
-          <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0f5c56] hover:underline">
-            <ChevronLeftIcon size={15} /> Back to Home
-          </Link>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <Card>
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#0f5c56]">01 · Overview</p>
-              <h2 className="mt-1 font-[var(--font-display)] text-[22px] font-semibold text-[#162120]">Scheme Overview</h2>
-              <ul className="mt-4 space-y-2.5 text-[14px] text-[#4b5856]">
-                {[
-                  "Loan Amount: Up to ₹4 lakhs",
-                  "Interest Rate: 0% (Government subsidized)",
-                  "No Collateral Required",
-                  "No Processing Fee",
-                  "Repayment after course completion + 1 year",
-                ].map((pt) => (
-                  <li key={pt} className="flex items-start gap-2.5">
-                    <CheckCircleIcon size={16} className="mt-0.5 shrink-0 text-[#0f5c56]" />
-                    <span>{pt}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-
-            <Card tone="ice">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#0b4641]">02 · Calculation</p>
-              <h2 className="mt-1 font-[var(--font-display)] text-[22px] font-semibold text-[#082e2b]">How 0% Interest Works</h2>
-              <p className="mt-3 text-[14px] text-[#082e2b]">
-                <strong>Example:</strong> You take ₹3,00,000 loan for 4-year B.Tech
-              </p>
-              <ul className="mt-3 space-y-2 text-[14px] text-[#4b5856]">
-                <li>• You repay only ₹3,00,000 (No interest)</li>
-                <li>• Government pays interest to the bank</li>
-                <li>• No EMI during course + 1 year after completion</li>
-                <li>• After moratorium, repay in 7 years (approx ₹3,571/month)</li>
-              </ul>
-            </Card>
-
-            <Card>
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#0f5c56]">03 · Eligibility</p>
-              <h2 className="mt-1 font-[var(--font-display)] text-[22px] font-semibold text-[#162120]">Category-wise Eligibility</h2>
-              <div className="mt-4 divide-y divide-[#e3ddd1] text-[14px] text-[#162120]">
-                <p className="py-2"><strong>General:</strong> 50% marks, No income limit, Age 18–25</p>
-                <p className="py-2"><strong>OBC:</strong> 45% marks, Income less than ₹3 lakhs, Age 18–25</p>
-                <p className="py-2"><strong>SC/ST:</strong> 40% marks, Income less than ₹3 lakhs, Age 18–25</p>
-                <p className="py-2"><strong>EWS:</strong> 50% marks, Income less than ₹3 lakhs, Age 18–25</p>
-                <p className="py-2"><strong>Girls:</strong> 5% relaxation in marks, Age 18–25</p>
-              </div>
-            </Card>
-
-            <Card tone="subtle">
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#0f5c56]">04 · Breakdown</p>
-              <h2 className="mt-1 font-[var(--font-display)] text-[22px] font-semibold text-[#162120]">How Academic Fee Is Calculated</h2>
-              <p className="mt-3 text-[14px] text-[#162120]">
-                <strong>Example:</strong> College academic fee = ₹3,00,000 per year
-              </p>
-              <ul className="mt-3 space-y-2 text-[14px] text-[#4b5856]">
-                <li>• Academic Fee: ₹3,00,000 (paid directly to college)</li>
-                <li>• Laptop / Books: Up to ₹50,000</li>
-                <li>• Hostel / Mess: Up to ₹60,000</li>
-                <li>• Travel / Other: Up to ₹30,000</li>
-                <li className="font-semibold text-[#162120]">Total Eligible: ₹4,40,000 → Capped at ₹4,00,000</li>
-              </ul>
-            </Card>
-
-            <Card>
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#0f5c56]">05 · Checklist</p>
-              <h2 className="mt-1 font-[var(--font-display)] text-[22px] font-semibold text-[#162120]">Documents Required</h2>
-              <div className="mt-4 space-y-2 text-[14px] text-[#4b5856]">
-                <p><strong>Common for All:</strong> Bihar Domicile, 10th &amp; 12th Marksheets, Admission Letter, Aadhar Card, Photos, Bank Passbook</p>
-                <p><strong>General:</strong> Income Certificate (for EWS)</p>
-                <p><strong>OBC:</strong> OBC Non-Creamy Layer Certificate</p>
-                <p><strong>SC/ST:</strong> Caste Certificate</p>
-                <p><strong>EWS:</strong> EWS Certificate, Income Certificate</p>
-                <p><strong>Girls:</strong> Birth Certificate, Parent Consent Letter</p>
-              </div>
-            </Card>
-
-            <Card>
-              <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#0f5c56]">06 · Repayment &amp; Application</p>
-              <h2 className="mt-1 font-[var(--font-display)] text-[22px] font-semibold text-[#162120]">Repayment Terms &amp; Steps</h2>
-              <p className="mt-3 text-[13.5px] text-[#4b5856]">
-                4-year course + 1-year moratorium = 5-year EMI holiday. Repayment spans 7 years after holiday (~₹3,571/month on ₹3L).
-              </p>
-              <ol className="mt-4 list-decimal pl-5 space-y-1.5 text-[14px] text-[#162120]">
-                <li>Visit the official MNSSBY portal (<a href="https://www.7nishchay-yuvaupmission.bihar.gov.in" target="_blank" rel="noopener noreferrer" className="text-[#0f5c56] underline">7nishchay-yuvaupmission.bihar.gov.in</a>)</li>
-                <li>Register with mobile number and email</li>
-                <li>Fill application form &amp; upload documents</li>
-                <li>Submit, note application number &amp; track online</li>
-              </ol>
-            </Card>
-          </div>
-
-          {/* Section 8: Eligible Colleges List */}
-          <Card className="border-t-4 border-t-[#0f5c56]">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#0f5c56]">
-                  07 · Verified Directory
-                </p>
-                <h2 className="mt-1 font-[var(--font-display)] text-[22px] font-semibold text-[#162120]">
-                  Eligible Colleges Across India ({filteredColleges.length})
-                </h2>
-              </div>
-              <Button variant="primary" onClick={() => setShowColleges(!showColleges)}>
-                {showColleges ? "Hide Colleges" : "Show Eligible Colleges"}
-              </Button>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <span className="eyebrow">03 · Eligible list</span>
+              <h2 className="mt-3 font-display text-[24px] font-extrabold text-[#0f172a]">
+                Search BSCC institutions
+              </h2>
             </div>
-
-            {showColleges && (
-              <div className="mt-6 border-t border-[#e3ddd1] pt-6">
-                {loading ? (
-                  <p className="text-[14px] text-[#4b5856]">Loading colleges...</p>
-                ) : (
-                  <>
-                    {stateCounts.length > 0 && (
-                      <div className="mb-4 flex flex-wrap items-center gap-2">
-                        <span className="text-[12px] font-semibold text-[#62706e]">
-                          State Filter:
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedState("");
-                            setSelectedDistrict("");
-                            setCurrentPage(1);
-                          }}
-                          className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
-                            selectedState === ""
-                              ? "border-[#0f5c56] bg-[#0f5c56] text-white"
-                              : "border-[#cbc3b3] bg-white text-[#162120] hover:border-[#0f5c56]"
-                          }`}
-                        >
-                          All States ({colleges.length})
-                        </button>
-                        {topStates.map(([st, count]) => (
-                          <button
-                            key={st}
-                            type="button"
-                            onClick={() => {
-                              setSelectedState(st);
-                              setSelectedDistrict("");
-                              setCurrentPage(1);
-                            }}
-                            className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer ${
-                              selectedState === st
-                                ? "border-[#0f5c56] bg-[#0f5c56] text-white"
-                                : "border-[#cbc3b3] bg-white text-[#162120] hover:border-[#0f5c56]"
-                            }`}
-                          >
-                            {st} ({count})
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-12">
-                      <div className="relative md:col-span-4">
-                        <SearchIcon
-                          size={15}
-                          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#616161]"
-                        />
-                        <Input
-                          type="text"
-                          placeholder="Search college, district, pincode..."
-                          value={searchTerm}
-                          onChange={(e) => {
-                            setSearchTerm(e.target.value);
-                            setCurrentPage(1);
-                          }}
-                          className="pl-10"
-                        />
-                      </div>
-                      <div className="md:col-span-3">
-                        <Select
-                          aria-label="Filter by state"
-                          value={selectedState}
-                          onChange={(e) => {
-                            setSelectedState(e.target.value);
-                            setSelectedDistrict("");
-                            setCurrentPage(1);
-                          }}
-                        >
-                          <option value="">All States ({stateCounts.length})</option>
-                          {stateCounts.map(([s, count]) => (
-                            <option key={s} value={s}>
-                              {s} ({count})
-                            </option>
-                          ))}
-                        </Select>
-                      </div>
-                      <div className="md:col-span-2">
-                        <Select
-                          aria-label="Filter by district"
-                          value={selectedDistrict}
-                          onChange={(e) => {
-                            setSelectedDistrict(e.target.value);
-                            setCurrentPage(1);
-                          }}
-                        >
-                          <option value="">All Districts ({districts.length})</option>
-                          {districts.map((d) => (
-                            <option key={d} value={d}>
-                              {d}
-                            </option>
-                          ))}
-                        </Select>
-                      </div>
-                      <div className="md:col-span-2">
-                        <Select
-                          aria-label="Filter by institute type"
-                          value={selectedType}
-                          onChange={(e) => {
-                            setSelectedType(e.target.value);
-                            setCurrentPage(1);
-                          }}
-                        >
-                          <option value="">All Types ({types.length})</option>
-                          {types.map((t) => (
-                            <option key={t} value={t}>
-                              {t}
-                            </option>
-                          ))}
-                        </Select>
-                      </div>
-                      <div className="md:col-span-1">
-                        <Button variant="subtle" fullWidth onClick={clearFilters}>
-                          Clear
-                        </Button>
-                      </div>
-                    </div>
-
-                    {filteredColleges.length === 0 ? (
-                      <p className="py-8 text-center text-[14px] text-[#4b5856]">
-                        No colleges found.
-                      </p>
-                    ) : (
-                      <div className="divide-y divide-[#e3ddd1] rounded-xl overflow-hidden border border-[#e3ddd1]">
-                        {paginatedColleges.map((college, idx) => (
-                          <div
-                            key={college.id}
-                            className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between bg-white hover:bg-[#faf7f2]"
-                          >
-                            <div className="flex flex-wrap items-center gap-2.5">
-                              <span className="font-[var(--font-mono)] text-[12px] text-[#62706e]">
-                                {(safePage - 1) * itemsPerPage + idx + 1}.
-                              </span>
-                              <strong className="text-[14px] text-[#162120]">
-                                {college["College Name"]}
-                              </strong>
-                              <span className="text-[12.5px] text-[#4b5856]">
-                                ({[college["District Name"], college.State]
-                                  .filter((v) => v && v !== "—")
-                                  .join(", ") || "N/A"})
-                              </span>
-                              <Badge
-                                tone={
-                                  (college["Institute Type"] || college.college_type || "")
-                                    .toLowerCase()
-                                    .includes("gov")
-                                    ? "success"
-                                    : "marigold"
-                                }
-                              >
-                                {college["Institute Type"] || college.college_type || "Private"}
-                              </Badge>
-                            </div>
-                            <a
-                              href={`/bihar-college/${college.slug}`}
-                              className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#0f5c56] hover:underline shrink-0"
-                            >
-                              View Details <ArrowRightIcon size={13} />
-                            </a>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-[12.5px] text-[#62706e]">
-                        Showing {paginatedColleges.length} of {filteredColleges.length} colleges
-                      </p>
-                      {totalPages > 1 && (
-                        <div className="flex items-center gap-2">
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                            disabled={safePage === 1}
-                          >
-                            Previous
-                          </Button>
-                          <span className="px-3 text-[12.5px] font-semibold text-[#162120]">
-                            Page {safePage} / {totalPages}
-                          </span>
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                            disabled={safePage === totalPages}
-                          >
-                            Next
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-          </Card>
-
-          {/* Help Band */}
-          <div className="rounded-xl teal-band-bg p-8 text-center text-white">
-            <h2 className="font-[var(--font-display)] text-[24px] font-semibold">
-              Need Help With Bihar Credit Card?
-            </h2>
-            <p className="mt-2 inline-flex items-center gap-2 text-[14px] text-white/90">
-              <PhoneIcon size={15} className="text-[#fcd34d]" />
-              Counselling Helpline: +91-8809976942 · Email: rgarnaveducons@gmail.com
+            <p className="font-mono-num text-[13px] text-[#475569]">
+              {filteredColleges.length.toLocaleString("en-IN")} matching records
             </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Button href="/bihar-credit-card-eligible" variant="light">
-                View Bihar Eligible Colleges
-              </Button>
-              <Button href="/counselling" variant="accent">
-                Book Free Counselling
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+            <div className="relative md:col-span-4">
+              <SearchIcon
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#475569]"
+              />
+              <Input
+                type="search"
+                aria-label="Search college, district, or code"
+                placeholder="Search college, district, code, pincode..."
+                value={searchTerm}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="pl-9"
+              />
+            </div>
+
+            <div className="md:col-span-3">
+              <Select
+                aria-label="Filter by state"
+                value={selectedState}
+                onChange={(e) => {
+                  setSelectedState(e.target.value);
+                  setSelectedDistrict("");
+                  setCurrentPage(1);
+                }}
+              >
+                <option value="">All States ({stateCounts.length})</option>
+                {stateCounts.map(([s, count]) => (
+                  <option key={s} value={s}>
+                    {s} ({count})
+                  </option>
+                ))}
+              </Select>
+            </div>
+
+            <div className="md:col-span-2">
+              <Select
+                aria-label="Filter by district"
+                value={selectedDistrict}
+                onChange={(e) => {
+                  setSelectedDistrict(e.target.value);
+                  setCurrentPage(1);
+                }}
+              >
+                <option value="">All Districts ({districts.length})</option>
+                {districts.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
+            <div className="md:col-span-2">
+              <Select
+                aria-label="Filter by institute type"
+                value={selectedType}
+                onChange={(e) => {
+                  setSelectedType(e.target.value);
+                  setCurrentPage(1);
+                }}
+              >
+                <option value="">All Types ({types.length})</option>
+                {types.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
+            <div className="md:col-span-1">
+              <Button variant="subtle" fullWidth onClick={clearFilters}>
+                Clear
               </Button>
             </div>
           </div>
+
+          {loading ? (
+            <TableSkeleton rows={10} />
+          ) : (
+            <div className="overflow-x-auto border border-[#e2e8f0] bg-white">
+              <table className="w-full min-w-[760px] border-collapse text-left text-[13.5px]">
+                <thead>
+                  <tr className="bg-[#0f172a] text-white font-mono-num text-[11px] uppercase tracking-[0.08em]">
+                    <th className="p-3.5 w-24">Code</th>
+                    <th className="p-3.5">Institution</th>
+                    <th className="p-3.5 w-48">Location</th>
+                    <th className="p-3.5 w-32">Type</th>
+                    <th className="p-3.5 w-32">Status</th>
+                    <th className="p-3.5 w-28 text-right">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#e2e8f0]">
+                  {paginatedColleges.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="p-10 text-center text-[#475569]">
+                        No BSCC records match your filters.
+                      </td>
+                    </tr>
+                  ) : (
+                    paginatedColleges.map((college) => {
+                      const formatted = formatCollegeName(college["College Name"]);
+                      const code = resolveDisplayCode(
+                        formatted.code,
+                        college.collegeCode
+                      );
+                      const typeLabel =
+                        college["Institute Type"] || college.college_type || "Private";
+                      const isGov = typeLabel.toLowerCase().includes("gov");
+                      return (
+                        <tr key={college.id} className="hover:bg-[#f8fafc]">
+                          <td className="p-3.5 font-mono-num text-[12px] text-[#475569]">
+                            {code || "—"}
+                          </td>
+                          <td className="p-3.5 max-w-[360px]">
+                            <p
+                              title={formatted.name}
+                              className="font-semibold text-[#0f172a] break-words line-clamp-2"
+                            >
+                              {formatted.name}
+                            </p>
+                          </td>
+                          <td className="p-3.5 text-[#475569]">
+                            {[college["District Name"], college.State]
+                              .filter((v) => v && v !== "—")
+                              .join(", ") || "—"}
+                          </td>
+                          <td className="p-3.5">
+                            <Badge tone={isGov ? "success" : "neutral"}>
+                              {typeLabel}
+                            </Badge>
+                          </td>
+                          <td className="p-3.5">
+                            <Badge tone="amber">BSCC Eligible</Badge>
+                          </td>
+                          <td className="p-3.5 text-right">
+                            <Link
+                              href={`/bihar-college/${college.slug}`}
+                              className="inline-flex items-center gap-1 font-semibold text-[#1d4ed8] hover:underline whitespace-nowrap"
+                            >
+                              View <ArrowRightIcon size={12} />
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <p className="font-mono-num text-[12.5px] text-[#475569]">
+                Showing {paginatedColleges.length} of{" "}
+                {filteredColleges.length.toLocaleString("en-IN")} records
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={safePage === 1}
+                >
+                  Previous
+                </Button>
+                <span className="inline-flex min-h-[44px] items-center border border-[#e2e8f0] bg-white px-4 font-mono-num text-[13px] font-semibold text-[#0f172a]">
+                  {safePage} / {totalPages}
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={safePage === totalPages}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
+        </Container>
+      </section>
+
+      {/* Navy Help Band */}
+      <section className="bg-[#0f172a] py-12 text-white">
+        <Container className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-[22px] font-extrabold text-white">
+              Need help verifying a BSCC college code?
+            </h2>
+            <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[14px] text-[#cbd5e1]">
+              <PhoneIcon size={15} className="text-[#3b82f6]" />
+              <span className="font-mono-num">{SITE.phone}</span>
+              <span aria-hidden="true">·</span>
+              <span>{SITE.email}</span>
+            </p>
+          </div>
+          <Button href="/counselling" variant="primary" size="md">
+            Book free call
+            <ArrowRightIcon size={14} />
+          </Button>
         </Container>
       </section>
     </div>

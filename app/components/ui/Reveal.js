@@ -24,7 +24,7 @@ export default function Reveal({ children, className = "", delay = 0 }) {
           }
         }
       },
-      { threshold: 0.01, rootMargin: "120px 0px 120px 0px" }
+      { threshold: 0.01, rootMargin: "240px 0px 240px 0px" }
     );
 
     observer.observe(el);

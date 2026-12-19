@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { SITE } from "@/lib/site";
-import { Button, Input, Select, Card } from "./ui";
+import { Button, Input, Select, FieldLabel } from "./ui";
 import { CheckCircleIcon, ArrowRightIcon } from "./ui/Icons";
 
 const COURSES = [
@@ -31,7 +31,7 @@ const BUDGETS = [
 
 export default function EnquiryForm({
   source = "home",
-  title = "Get free admission guidance",
+  title = "Get free admission counselling",
   compact = false,
 }) {
   const [f, setF] = useState({
@@ -102,74 +102,133 @@ export default function EnquiryForm({
 
   if (done) {
     return (
-      <Card tone="ice" id={compact ? undefined : "enquiry"} className="text-center">
-        <CheckCircleIcon size={30} className="mx-auto text-[#166534]" />
-        <h3 className="mt-2 font-[var(--font-display)] text-[20px] font-semibold text-[#162120]">
-          Thank you!
-        </h3>
-        <p className="mt-1 text-[14px] text-[#4b5856]">
-          Our counsellor will contact you {SITE.callbackPromise}.
-        </p>
-      </Card>
+      <div
+        id={compact ? undefined : "enquiry"}
+        role="status"
+        className="overflow-hidden rounded-[6px] border border-[#cbd5e1] bg-white"
+      >
+        <div className="bg-[#0f172a] px-5 py-4 text-white">
+          <h2 className="font-display text-[17px] font-bold">{title}</h2>
+        </div>
+        <div className="p-8 text-center">
+          <CheckCircleIcon size={32} className="mx-auto text-[#166534]" />
+          <h3 className="mt-3 font-display text-[20px] font-bold text-[#0f172a]">
+            Request received
+          </h3>
+          <p className="mt-1.5 text-[14px] text-[#475569]">
+            A counsellor will call you {SITE.callbackPromise} during {SITE.hours}.
+          </p>
+        </div>
+      </div>
     );
   }
 
+  const idPrefix = `ef-${source}`;
+
   return (
-    <Card id={compact ? undefined : "enquiry"} className="border-t-4 border-t-[#0f5c56]">
-      <form onSubmit={submit} className="space-y-3.5" noValidate>
+    <div
+      id={compact ? undefined : "enquiry"}
+      className="overflow-hidden rounded-[6px] border border-[#cbd5e1] bg-white"
+    >
+      <div className="bg-[#0f172a] px-5 py-4 text-white">
+        <h2 className="font-display text-[17px] font-bold leading-snug text-white">
+          {title}
+        </h2>
+        <p className="mt-1 text-[12.5px] text-[#cbd5e1]">
+          Callback {SITE.callbackPromise} · No counselling fee
+        </p>
+      </div>
+
+      <form onSubmit={submit} className="p-5 space-y-3.5" noValidate>
         <div>
-          <h2 className="font-[var(--font-display)] text-[21px] font-semibold text-[#162120]">
-            {title}
-          </h2>
-          <p className="mt-1 text-[13.5px] text-[#4b5856]">
-            Fill in your details. A counsellor will call you {SITE.callbackPromise}.
-          </p>
+          <FieldLabel htmlFor={`${idPrefix}-name`} required>
+            Full name
+          </FieldLabel>
+          <Input
+            id={`${idPrefix}-name`}
+            name="name"
+            placeholder="e.g. Rahul Kumar"
+            required
+            value={f.name}
+            onChange={set("name")}
+            autoComplete="name"
+          />
         </div>
 
-        <Input
-          name="name"
-          placeholder="Full name *"
-          required
-          value={f.name}
-          onChange={set("name")}
-          autoComplete="name"
-        />
-        <Input
-          name="phone"
-          placeholder="Mobile number (10 digits) *"
-          required
-          inputMode="numeric"
-          maxLength={10}
-          value={f.phone}
-          onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, "") })}
-          autoComplete="tel-national"
-        />
-        <Select name="course" required value={f.course} onChange={set("course")}>
-          <option value="">Select course *</option>
-          {COURSES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </Select>
-        {!compact && (
+        <div>
+          <FieldLabel htmlFor={`${idPrefix}-phone`} required>
+            Mobile number
+          </FieldLabel>
           <Input
-            name="college"
-            placeholder="Interested college (optional)"
-            value={f.college}
-            onChange={set("college")}
+            id={`${idPrefix}-phone`}
+            name="phone"
+            placeholder="10-digit Indian number"
+            required
+            inputMode="numeric"
+            maxLength={10}
+            value={f.phone}
+            onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, "") })}
+            autoComplete="tel-national"
+            className="font-mono-num"
           />
-        )}
-        {!compact && (
-          <Select name="budget" value={f.budget} onChange={set("budget")}>
-            <option value="">Budget per year (optional)</option>
-            {BUDGETS.map((b) => (
-              <option key={b} value={b}>
-                {b}
+        </div>
+
+        <div>
+          <FieldLabel htmlFor={`${idPrefix}-course`} required>
+            Interested course
+          </FieldLabel>
+          <Select
+            id={`${idPrefix}-course`}
+            name="course"
+            required
+            value={f.course}
+            onChange={set("course")}
+          >
+            <option value="">Select course</option>
+            {COURSES.map((c) => (
+              <option key={c} value={c}>
+                {c}
               </option>
             ))}
           </Select>
+        </div>
+
+        {!compact && (
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div>
+              <FieldLabel htmlFor={`${idPrefix}-college`}>
+                Preferred college
+              </FieldLabel>
+              <Input
+                id={`${idPrefix}-college`}
+                name="college"
+                placeholder="Optional"
+                value={f.college}
+                onChange={set("college")}
+              />
+            </div>
+
+            <div>
+              <FieldLabel htmlFor={`${idPrefix}-budget`}>
+                Annual budget
+              </FieldLabel>
+              <Select
+                id={`${idPrefix}-budget`}
+                name="budget"
+                value={f.budget}
+                onChange={set("budget")}
+              >
+                <option value="">Any budget</option>
+                {BUDGETS.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </div>
         )}
+
         <input
           className="sr-only"
           tabIndex={-1}
@@ -179,31 +238,37 @@ export default function EnquiryForm({
           value={f.website}
           onChange={set("website")}
         />
-        <label className="flex items-start gap-2.5 text-[12.5px] leading-[1.45] text-[#4b5856] cursor-pointer">
+
+        <label className="flex items-start gap-2.5 pt-0.5 text-[12.5px] leading-[1.45] text-[#475569] cursor-pointer">
           <input
             type="checkbox"
             checked={f.consent}
             onChange={set("consent")}
-            className="mt-0.5 h-4 w-4 accent-[#0f5c56]"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#1d4ed8]"
           />
           <span>
             I agree to be contacted by {SITE.name} and accept the{" "}
-            <Link href="/privacy-policy" className="font-medium text-[#0f5c56] underline">
+            <Link
+              href="/privacy-policy"
+              className="font-semibold text-[#1d4ed8] underline underline-offset-2"
+            >
               Privacy Policy
             </Link>
             .
           </span>
         </label>
+
         {err && (
           <p role="alert" className="text-[13px] font-medium text-[#b91c1c]">
             {err}
           </p>
         )}
+
         <Button type="submit" disabled={busy} variant="primary" size="lg" fullWidth>
-          {busy ? "Submitting..." : "Get free counselling"}
+          {busy ? "Submitting..." : "Request free callback"}
           {!busy && <ArrowRightIcon size={15} />}
         </Button>
       </form>
-    </Card>
+    </div>
   );
 }
