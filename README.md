@@ -1,29 +1,45 @@
-# CourseAdmission - College Admission Portal
+# CareerSathi / CourseAdmission
 
-## Project Overview
-A full-stack web application for college admission inquiries, built with Next.js, Prisma, and Supabase.
 
-## Live Demo
-https://courseadmission.vercel.app
 
-## Features
-- Lead Capture System - Students fill name, phone, course interest
-- College Directory - Browse 9+ colleges with details
-- Course Listings - View courses offered at each college
-- Search & Filters - Filter by state, stream, type
-- Admin Dashboard - View and export leads to Excel
-- Bihar Credit Card - Education loan scheme information
-- Chatbot Integration - AI assistant for student queries
+A college-admissions platform for students in India, built with Next.js, React, Prisma, and PostgreSQL. I founded and built the product to support college discovery, student inquiries, and counselling workflows.
 
-## Tech Stack
-- Next.js 16
-- JavaScript
-- Prisma
-- Supabase (PostgreSQL)
-- Tailwind CSS
 
-## Author
-Arnav - https://github.com/arnav20719
 
-## Timeline
-Built in April-May 2026
+**Live app:** https://courseadmission.vercel.app
+
+
+
+## Product
+
+
+
+The platform covers information for 4,760+ colleges. It includes college search and filtering, course information, student lead capture, college comparison, an admin dashboard with Excel export, education-scheme information, and an AI-assisted admissions Q&A experience.
+
+
+
+The project also includes a Python data pipeline for downloading, normalizing, and combining institutional datasets, including data from AISHE, NAAC, and NIRF.
+
+
+
+## Stack
+
+
+
+Next.js 16, React, JavaScript, Prisma, PostgreSQL, Tailwind CSS, and Python.
+
+
+
+## Run locally
+
+
+
+Clone this repository and run npm install. Configure the database connection and required service credentials in environment variables. Generate the Prisma client with npx prisma generate, then start the development server with npm run dev. The production build uses npm run build. Do not commit credentials or private data.
+
+
+
+## About
+
+
+
+Built by Arnav Raj as the CareerSathi college-admissions product. Visit the [live app](https://courseadmission.vercel.app) or the [developer profile](https://github.com/arnav20719).
